@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+            --highlight-yellow: #ffd700;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .lead-card {
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .add-lead-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary-blue {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: white;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-primary-blue:hover {
+            background-color: #084a8a;
+            border-color: #084a8a;
+            transform: scale(1.05);
+        }
+
+        .modal-column.left {
+            border-right: 1px solid var(--light-grey);
+        }
+
+        .editable {
+            background-color: #fff3cd;
+        }
+
+        #customReasonInput {
+            display: none;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-sm">
+    <!-- Main Container -->
+    <div class="container-fluid mx-auto px-0">
+        <div class="container-animate mx-auto px-0">
+            <!-- Drawer Menu -->
+            <div class="fixed top-0 -left-64 w-64 h-full bg-white shadow-lg transition-all duration-300 z-[1000] pt-20"
+                id="drawerMenu">
+                <img src="assets/images/logo/bajaj-logo.svg" alt="Bajaj Logo"
+                    class="absolute top-2.5 left-2.5 h-[50px]">
+                <button
+                    class="absolute top-2.5 right-2.5 text-2xl bg-transparent border-none text-red-600 cursor-pointer z-[1002]"
+                    id="drawerClose">
+                    <i class="bi bi-x"></i>
+                </button>
+                <ul class="list-none p-0 m-0">
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-house-door-fill mr-2.5"></i> Home</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-people-fill mr-2.5"></i> Leads</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-500 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-bar-chart-fill mr-2.5"></i> Reports</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-gear-fill mr-2.5"></i> Settings</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-box-arrow-right mr-2.5"></i> Logout</a></li>
+                </ul>
+            </div>
+
+            <!-- Header -->
+            <header class="bg-[var(--primary-blue)] text-white py-2 shadow-sm relative">
+                <div class="flex items-center w-full">
+                    <button
+                        class="text-2xl bg-transparent border-none text-white cursor-pointer absolute top-2.5 left-2.5 z-[1001]"
+                        id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold absolute top-2.5 left-12">Open Leads (24)</h1>
+                    <a href="exe-dashboard.html"
+                        class="ml-auto text-2xl bg-transparent border-none text-white cursor-pointer mr-2.5">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Open Leads Section -->
+            <section class="p-6">
+                <div class="container mx-auto px-0 max-w-7xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-2">
+                            <label for="sortLeads" class="text-xs font-medium text-gray-400">Sort Leads by Age:</label>
+                            <select id="sortLeads" class="border border-gray-300 rounded px-2 py-1 text-xs bg-white">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                            </select>
+                            <button id="applySortBtn"
+                                class="bg-[var(--primary-blue)] hover:bg-[#084a8a] text-white text-xs px-3 py-1 rounded transition-transform duration-200">Apply</button>
+                        </div>
+                    </div>
+
+                    <!-- Lead Cards -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <div class="lead-card bg-white p-5 rounded-lg shadow-md" data-lead-id="1">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h6 class="text-base font-semibold mb-1">Rahul Sharma</h6>
+                                        <p class="text-sm text-gray-500 mb-1">Interested in <span
+                                                class="font-bold">PULSAR
+                                                150</span></p>
+                                        <p class="text-sm text-gray-500 mb-0" id="lead-age-1"></p>
+                                        <p class="text-sm text-gray-500 mb-0"><i
+                                                class="bi bi-currency-dollar mr-1"></i><span id="payment-mode-1"></span>
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col items-end">
+                                        <button class="btn-primary-blue btn-sm rounded-lg px-4 py-2 text-sm"
+                                            data-modal-target="leadDetailModal" data-lead-id="1">
+                                            View
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="lead-card bg-white p-5 rounded-lg shadow-md" data-lead-id="2">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h6 class="text-base font-semibold mb-1">Priya Patel</h6>
+                                        <p class="text-sm text-gray-500 mb-1">Interested in <span
+                                                class="font-bold">DOMINAR
+                                                NS-400</span></p>
+                                        <p class="text-sm text-gray-500 mb-0" id="lead-age-2"></p>
+                                        <p class="text-sm text-gray-500 mb-0"><i
+                                                class="bi bi-currency-dollar mr-1"></i><span id="payment-mode-2"></span>
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col items-end">
+                                        <button class="btn-primary-blue btn-sm rounded-lg px-4 py-2 text-sm"
+                                            data-modal-target="leadDetailModal" data-lead-id="2">
+                                            View
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="lead-card bg-white p-5 rounded-lg shadow-md" data-lead-id="3">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h6 class="text-base font-semibold mb-1">Amit Kumar</h6>
+                                        <p class="text-sm text-gray-500 mb-1">Interested in <span
+                                                class="font-bold">ROUSER
+                                                NS 200</span></p>
+                                        <p class="text-sm text-gray-500 mb-0" id="lead-age-3"></p>
+                                        <p class="text-sm text-gray-500 mb-0"><i
+                                                class="bi bi-currency-dollar mr-1"></i><span id="payment-mode-3"></span>
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col items-end">
+                                        <button class="btn-primary-blue btn-sm rounded-lg px-4 py-2 text-sm"
+                                            data-modal-target="leadDetailModal" data-lead-id="3">
+                                            View
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="lead-card bg-white p-5 rounded-lg shadow-md" data-lead-id="4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h6 class="text-base font-semibold mb-1">Sneha Verma</h6>
+                                        <p class="text-sm text-gray-500 mb-1">Interested in <span
+                                                class="font-bold">AVENGER
+                                                220 CRUISE</span></p>
+                                        <p class="text-sm text-gray-500 mb-0" id="lead-age-4"></p>
+                                        <p class="text-sm text-gray-500 mb-0"><i
+                                                class="bi bi-currency-dollar mr-1"></i><span id="payment-mode-4"></span>
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col items-end">
+                                        <button class="btn-primary-blue btn-sm rounded-lg px-4 py-2 text-sm"
+                                            data-modal-target="leadDetailModal" data-lead-id="4">
+                                            View
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Lead Detail Modal -->
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-[1000]"
+            id="leadDetailModal">
+            <div class="bg-white rounded-lg max-w-lg w-full mx-4 max-h-[90vh] flex flex-col">
+                <!-- Modal Header -->
+                <div
+                    class="bg-[var(--primary-blue)] text-white p-3 rounded-t-lg flex justify-between items-center flex-shrink-0">
+                    <h5 class="text-base font-medium" id="leadDetailModalLabel">Lead Details</h5>
+                    <button type="button" class="text-white hover:text-gray-200 text-lg"
+                        data-modal-close="leadDetailModal">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body (scrollable) -->
+                <div class="p-3 flex-1 overflow-y-auto">
+                    <form id="leadForm" class="w-full">
+                        <input type="hidden" id="selectedLeadId">
+                        <div class="flex flex-col md:flex-row">
+                            <!-- Customer Details -->
+                            <div class="flex-1 p-3 md:border-r border-[var(--light-grey)]">
+                                <h6 class="text-base font-medium text-[var(--primary-blue)] mb-2">Customer Details</h6>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Customer Name:</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded p-2 text-sm"
+                                        id="customerName" readonly>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Mobile Number:</label>
+                                    <input type="tel" class="w-full border border-gray-300 rounded p-2 text-sm"
+                                        id="customerMobileNumber" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Address:</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded p-2 text-sm"
+                                        id="customerAddress" readonly>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Purchased from:</label>
+                                    <select class="w-full border border-gray-300 rounded p-2 text-sm" id="assignedTo"
+                                        disabled>
+                                        <option value="" selected>Select</option>
+                                        <option value="Dealer Mexico City - Mexico">Dealer Mexico City - Mexico</option>
+                                        <option value="Dealer Guadalajara - Mexico">Dealer Guadalajara - Mexico</option>
+                                        <option value="Dealer Monterrey - Mexico">Dealer Monterrey - Mexico</option>
+                                        <option value="Dealer Puebla - Mexico">Dealer Puebla - Mexico</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Vehicle Details -->
+                            <div class="flex-1 p-3">
+                                <h6 class="text-base font-medium text-[var(--primary-blue)] mb-2">Vehicle Details</h6>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Model Image:</label>
+                                    <img src="assets/images/vehicles/1.webp" alt="Vehicle" class="w-full h-auto mb-4"
+                                        id="vehicleImage">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Brand Name:</label>
+                                    <select class="w-full border border-gray-300 rounded p-2 text-sm" id="brandName"
+                                        required>
+                                        <option value="" selected disabled>Select brand</option>
+                                        <option value="Pulsar">Pulsar</option>
+                                        <option value="Dominar">Dominar</option>
+                                        <option value="Avenger">Avenger</option>
+                                        <option value="Boxer">Boxer</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Vehicle Model:</label>
+                                    <select class="w-full border border-gray-300 rounded p-2 text-sm" id="vehicleModel"
+                                        required>
+                                        <option value="" selected disabled>Select model</option>
+                                        <option value="PULSAR 150">PULSAR 150</option>
+                                        <option value="DOMINAR NS-400">DOMINAR NS-400</option>
+                                        <option value="ROUSER NS 200">ROUSER NS 200</option>
+                                        <option value="AVENGER 220 CRUISE">AVENGER 220 CRUISE</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Payment Mode:</label>
+                                    <select class="w-full border border-gray-300 rounded p-2 text-sm" id="paymentMode"
+                                        disabled>
+                                        <option value="" selected disabled>Select payment mode</option>
+                                        <option value="finance">Finance</option>
+                                        <option value="cash">Cash</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Vehicle Price:</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded p-2 text-sm"
+                                        id="vehiclePrice" readonly>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="block text-sm font-medium">Total:</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded p-2 text-sm"
+                                        id="totalPrice" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex justify-end p-3 flex-shrink-0 border-t border-gray-200">
+                    <button type="button" class="btn-primary-blue rounded-lg px-3 py-1 text-sm mr-2"
+                        id="editLeadBtn">Edit</button>
+                    <button type="button" class="btn-primary-blue rounded-lg px-3 py-1 text-sm" id="closeLeadBtn">Close
+                        Lead</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Close Lead Modal -->
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-[1000]"
+            id="closeLeadModal">
+            <div class="bg-white rounded-lg max-w-sm w-full mx-4 max-h-[70vh] overflow-y-auto">
+                <div class="bg-[var(--primary-blue)] text-white p-3 rounded-t-lg flex justify-between items-center">
+                    <h5 class="text-base font-medium" id="closeLeadModalLabel">Close Lead</h5>
+                    <button type="button" class="text-white hover:text-gray-200 text-lg"
+                        data-modal-close="closeLeadModal"><i class="bi bi-x-lg"></i></button>
+                </div>
+                <div class="p-3">
+                    <form id="closeLeadForm">
+                        <input type="hidden" id="closeLeadId">
+                        <div class="mb-3">
+                            <label class="block text-sm font-medium">Outcome:</label>
+                            <select class="w-full border border-gray-300 rounded p-2 text-sm" id="closeOutcome"
+                                required>
+                                <option value="" selected disabled>Select outcome</option>
+                                <option value="successful">Successful</option>
+                                <option value="unsuccessful">Unsuccessful</option>
+                            </select>
+                        </div>
+                        <div id="successfulFields" class="hidden">
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium">Brand:</label>
+                                <select class="w-full border border-gray-300 rounded p-2 text-sm" id="finalBrand"
+                                    required>
+                                    <option value="" selected disabled>Select brand</option>
+                                    <option value="Pulsar">Pulsar</option>
+                                    <option value="Dominar">Dominar</option>
+                                    <option value="Avenger">Avenger</option>
+                                    <option value="Boxer">Boxer</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium">Model:</label>
+                                <select class="w-full border border-gray-300 rounded p-2 text-sm" id="finalVehicleModel"
+                                    required>
+                                    <option value="" selected disabled>Select model</option>
+                                    <option value="PULSAR 150">PULSAR 150</option>
+                                    <option value="DOMINAR NS-400">DOMINAR NS-400</option>
+                                    <option value="ROUSER NS 200">ROUSER NS 200</option>
+                                    <option value="AVENGER 220 CRUISE">AVENGER 220 CRUISE</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium">Color:</label>
+                                <select class="w-full border border-gray-300 rounded p-2 text-sm" id="finalColor"
+                                    required>
+                                    <option value="" selected disabled>Select color</option>
+                                    <option value="Red">Red</option>
+                                    <option value="Black">Black</option>
+                                    <option value="White">White</option>
+                                    <option value="Blue">Blue</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium">Invoice Number:</label>
+                                <input type="text" class="w-full border border-gray-300 rounded p-2 text-sm"
+                                    id="invoiceNumber" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium flex items-center"><i
+                                        class="bi bi-paperclip mr-2"></i>Invoice Copy:</label>
+                                <input type="file" class="w-full border border-gray-300 rounded p-2 text-sm"
+                                    id="invoiceCopy" required>
+                            </div>
+                        </div>
+                        <div id="unsuccessfulFields" class="hidden">
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium">Reason:</label>
+                                <select class="w-full border border-gray-300 rounded p-2 text-sm" id="closeReason"
+                                    required>
+                                    <option value="" selected disabled>Select reason</option>
+                                    <option value="price">Price too high</option>
+                                    <option value="availability">Not available</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <input type="text" class="w-full border border-gray-300 rounded p-2 mt-2 text-sm"
+                                    id="customReasonInput" placeholder="Please specify reason">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" class="border border-gray-400 rounded px-3 py-1 text-sm mr-2"
+                                data-modal-close="closeLeadModal">Cancel</button>
+                            <button type="submit" form="closeLeadForm"
+                                class="btn-primary-blue rounded-lg px-3 py-1 text-sm" id="confirmCloseBtn">Confirm
+                                Close</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const leadData = {
+            1: {
+                customerName: "Rahul Sharma",
+                customerMobileNumber: "9876543210",
+                customerAddress: "Mexico City",
+                vehicleModel: "PULSAR 150",
+                vehiclePrice: "4500.00",
+                totalPrice: "4500.00",
+                image: "assets/images/vehicles/1.webp",
+                brandName: "Pulsar",
+                assignedTo: "Dealer Mexico City - Mexico",
+                createdDate: "2025-09-01T10:27:00Z",
+                paymentMode: "finance"
+            },
+            2: {
+                customerName: "Priya Patel",
+                customerMobileNumber: "8765432109",
+                customerAddress: "Guadalajara",
+                vehicleModel: "DOMINAR NS-400",
+                vehiclePrice: "4800.00",
+                totalPrice: "4800.00",
+                image: "assets/images/vehicles/2.webp",
+                brandName: "Dominar",
+                assignedTo: "",
+                createdDate: "2025-09-01T07:27:00Z",
+                paymentMode: "cash"
+            },
+            3: {
+                customerName: "Amit Kumar",
+                customerMobileNumber: "9898989898",
+                customerAddress: "Monterrey",
+                vehicleModel: "ROUSER NS 200",
+                vehiclePrice: "4515.00",
+                totalPrice: "4515.00",
+                image: "assets/images/vehicles/3.webp",
+                brandName: "Pulsar",
+                assignedTo: "Dealer Monterrey - Mexico",
+                createdDate: "2025-08-31T12:27:00Z",
+                paymentMode: "finance"
+            },
+            4: {
+                customerName: "Sneha Verma",
+                customerMobileNumber: "7654321098",
+                customerAddress: "Puebla",
+                vehicleModel: "AVENGER 220 CRUISE",
+                vehiclePrice: "4700.00",
+                totalPrice: "4700.00",
+                image: "assets/images/vehicles/4.webp",
+                brandName: "Avenger",
+                assignedTo: "",
+                createdDate: "2025-08-30T12:27:00Z",
+                paymentMode: "cash"
+            }
+        };
+
+        // Function to calculate lead age in days
+        function calculateLeadAge(createdDate) {
+            const currentDate = new Date("2025-09-01T16:17:00+05:30"); // Current date: 2025-09-01 04:17 PM IST
+            const leadDate = new Date(createdDate);
+            const diffTime = Math.abs(currentDate - leadDate);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays === 0 ? "Today" : `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+        }
+
+        // Update lead age and payment mode display
+        Object.keys(leadData).forEach(leadId => {
+            const leadAgeElement = document.getElementById(`lead-age-${leadId}`);
+            const paymentModeElement = document.getElementById(`payment-mode-${leadId}`);
+            if (leadAgeElement) {
+                leadAgeElement.textContent = calculateLeadAge(leadData[leadId].createdDate);
+            }
+            if (paymentModeElement) {
+                paymentModeElement.textContent = leadData[leadId].paymentMode.charAt(0).toUpperCase() + leadData[leadId].paymentMode.slice(1);
+            }
+        });
+
+        // Modal toggle function
+        function toggleModal(modalId, show = true) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.toggle('hidden', !show);
+            }
+        }
+
+        // View Details button event listeners
+        document.querySelectorAll('[data-modal-target="leadDetailModal"]').forEach(button => {
+            button.addEventListener('click', function () {
+                const leadId = this.getAttribute('data-lead-id');
+                document.getElementById('selectedLeadId').value = leadId;
+                const data = leadData[leadId];
+
+                // Update modal fields
+                document.getElementById('customerName').value = data.customerName;
+                document.getElementById('customerMobileNumber').value = data.customerMobileNumber;
+                document.getElementById('customerAddress').value = data.customerAddress;
+                document.getElementById('vehicleModel').value = data.vehicleModel;
+                document.getElementById('paymentMode').value = data.paymentMode;
+                document.getElementById('vehiclePrice').value = data.vehiclePrice;
+                document.getElementById('totalPrice').value = data.totalPrice;
+                document.getElementById('vehicleImage').src = data.image;
+                document.getElementById('brandName').value = data.brandName || '';
+                document.getElementById('assignedTo').value = data.assignedTo || '';
+                document.getElementById('leadDetailModalLabel').textContent = `Lead Details: ${data.customerName}`;
+
+                // Set edit mode
+                document.getElementById('editLeadBtn').dataset.mode = 'view';
+                document.getElementById('editLeadBtn').textContent = 'Edit';
+                document.querySelectorAll('#leadForm input:not([readonly]), #leadForm select').forEach(input => {
+                    input.disabled = true;
+                    input.classList.remove('editable');
+                });
+
+                toggleModal('leadDetailModal', true);
+            });
+        });
+
+        // Edit/Save button
+        document.getElementById('editLeadBtn').addEventListener('click', function () {
+            const mode = this.dataset.mode;
+            if (mode === 'view') {
+                this.dataset.mode = 'edit';
+                this.textContent = 'Save';
+                document.querySelectorAll('#leadForm input:not([readonly]), #leadForm select').forEach(input => {
+                    input.disabled = false;
+                    input.classList.add('editable');
+                });
+                document.getElementById('customerMobileNumber').focus();
+            } else {
+                const leadId = document.getElementById('selectedLeadId').value;
+                leadData[leadId].customerMobileNumber = document.getElementById('customerMobileNumber').value;
+                leadData[leadId].vehicleModel = document.getElementById('vehicleModel').value;
+                leadData[leadId].brandName = document.getElementById('brandName').value;
+                leadData[leadId].assignedTo = document.getElementById('assignedTo').value;
+                leadData[leadId].paymentMode = document.getElementById('paymentMode').value;
+                document.getElementById(`payment-mode-${leadId}`).textContent = leadData[leadId].paymentMode.charAt(0).toUpperCase() + leadData[leadId].paymentMode.slice(1);
+                this.dataset.mode = 'view';
+                this.textContent = 'Edit';
+                document.querySelectorAll('#leadForm input, #leadForm select').forEach(input => {
+                    input.disabled = true;
+                    input.classList.remove('editable');
+                });
+                alert('Lead information updated successfully.');
+                toggleModal('leadDetailModal', false);
+            }
+        });
+
+        // Close Lead button
+        document.getElementById('closeLeadBtn').addEventListener('click', function () {
+            const leadId = document.getElementById('selectedLeadId').value;
+            document.getElementById('closeLeadId').value = leadId;
+            document.getElementById('closeOutcome').value = '';
+            document.getElementById('successfulFields').classList.add('hidden');
+            document.getElementById('unsuccessfulFields').classList.add('hidden');
+            document.getElementById('closeReason').value = '';
+            document.getElementById('customReasonInput').value = '';
+            document.getElementById('customReasonInput').style.display = 'none';
+            toggleModal('closeLeadModal', true);
+        });
+
+        // Close Outcome change
+        document.getElementById('closeOutcome').addEventListener('change', function () {
+            const value = this.value;
+            document.getElementById('successfulFields').classList.add('hidden');
+            document.getElementById('unsuccessfulFields').classList.add('hidden');
+            if (value === 'successful') {
+                document.getElementById('successfulFields').classList.remove('hidden');
+            } else if (value === 'unsuccessful') {
+                document.getElementById('unsuccessfulFields').classList.remove('hidden');
+            }
+        });
+
+        // Close Reason change
+        document.getElementById('closeReason').addEventListener('change', function () {
+            const value = this.value;
+            const customReasonInput = document.getElementById('customReasonInput');
+            if (value === 'other') {
+                customReasonInput.style.display = 'block';
+                customReasonInput.required = true;
+            } else {
+                customReasonInput.style.display = 'none';
+                customReasonInput.required = false;
+                customReasonInput.value = '';
+            }
+        });
+
+        // Close Lead form submission
+        document.getElementById('closeLeadForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const leadId = document.getElementById('closeLeadId').value;
+            const outcome = document.getElementById('closeOutcome').value;
+            const leadCard = document.querySelector(`[data-lead-id="${leadId}"]`);
+            if (outcome === 'successful') {
+                const finalVehicleModel = document.getElementById('finalVehicleModel').value;
+                const finalBrand = document.getElementById('finalBrand').value;
+                const finalColor = document.getElementById('finalColor').value;
+                const invoiceNumber = document.getElementById('invoiceNumber').value;
+                const invoiceCopy = document.getElementById('invoiceCopy').files[0] ? document.getElementById('invoiceCopy').files[0].name : '';
+                leadCard.querySelector('button').insertAdjacentHTML('beforebegin', '<span class="inline-block bg-green-500 text-white text-xs font-semibold px-2 py-1 rounded mb-2">Closed - Successful</span>');
+                console.log('Lead Closed - Successful:', { leadId, finalVehicleModel, finalBrand, finalColor, invoiceNumber, invoiceCopy });
+                alert('Lead marked as Closed - Successful. Sent to Distributor for invoice verification.');
+            } else if (outcome === 'unsuccessful') {
+                const reason = document.getElementById('closeReason').value;
+                const customReason = document.getElementById('customReasonInput').value || '';
+                const finalReason = customReason || reason;
+                leadCard.querySelector('button').insertAdjacentHTML('beforebegin', '<span class="inline-block bg-gray-500 text-white text-xs font-semibold px-2 py-1 rounded mb-2">Closed - Unsuccessful</span>');
+                console.log('Lead Closed - Unsuccessful:', { leadId, reason: finalReason });
+                alert('Lead marked as Closed - Unsuccessful. No further action required.');
+            }
+            leadCard.querySelector('button').remove();
+            this.reset();
+            toggleModal('closeLeadModal', false);
+        });
+
+        // Modal close buttons
+        document.querySelectorAll('[data-modal-close]').forEach(button => {
+            button.addEventListener('click', () => {
+                const modalId = button.getAttribute('data-modal-close');
+                toggleModal(modalId, false);
+            });
+        });
+
+        // Drawer menu toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.toggle('-left-64');
+            drawer.classList.toggle('left-0');
+        });
+
+        document.getElementById('drawerClose').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.add('-left-64');
+            drawer.classList.remove('left-0');
+        });
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+                .then(reg => console.log("Service Worker registered:", reg))
+                .catch(err => console.log("Service Worker failed:", err));
+        }
+    </script>
+</body>
+
+</html>

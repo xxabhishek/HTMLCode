@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Leads Details</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer>  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+            --highlight-yellow: #ffd700;
+            --secondary-grey: #e5e7eb;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-dark: #1f2937;
+            --grey: #9ca3af;
+            --blue: #3b82f6;
+            --light-blue: #cae4fe;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f9fafb;
+            color: var(--text-dark);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .stat-card {
+            background-color: #f2f9ff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-0.5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .chart-container canvas {
+            height: 300px !important;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f8fafc;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            position: relative;
+        }
+
+        th:hover {
+            background-color: #f1f5f9;
+        }
+
+        th::after {
+            content: '↕';
+            position: absolute;
+            right: 8px;
+            opacity: 0.5;
+        }
+
+        th.asc::after {
+            content: '↑';
+            opacity: 1;
+        }
+
+        th.desc::after {
+            content: '↓';
+            opacity: 1;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            color: #4b5563;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .badge {
+            padding: 0.25em 0.4em;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+
+        .payout-card {
+            background-color: #f2f9ff;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-sm">
+    <!-- Main Container -->
+    <div class="container-animate mx-auto px-0" x-data="{ open: false }">
+        <!-- Header -->
+        <header class="bg-[var(--primary-blue)] text-white py-3 shadow-sm relative">
+            <div class="flex items-center px-4 md:px-6">
+                <img src="assets/images/logo/bajaj-icon.svg" alt="Bajaj Logo" class="h-12">
+                <div class="ml-auto flex items-center gap-4">
+                    <div class="text-sm hidden md:block">
+                        <!-- <span id="currentDateTime"></span> -->
+                    </div>
+                    <div class="relative">
+                        <button @click="open = !open" class="flex items-center justify-center w-10 h-10 rounded-full bg-white bg-opacity-20 hover:bg-opacity-30 transition-all">
+                            <i class="bi bi-person-circle text-xl"></i>
+                        </button>
+                        <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200 hidden" x-transition:enter="transition ease-out duration-100" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                            <div class="border-t border-gray-200 my-1"></div>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dealer Name -->
+        <section class="p-4 md:p-6">
+            <div class="container mx-auto">
+                <h4 class="text-[var(--primary-blue)] text-xl font-semibold mb-4 flex items-center">
+                    <i class="bi bi-person-circle mr-2 text-2xl"></i>
+                    <span id="dealerName">Dealer Name</span>
+                </h4>
+            </div>
+        </section>
+
+        <!-- Dealer Stats -->
+        <section class="px-4 md:px-6 pb-4">
+            <div class="container mx-auto">
+                <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h5 class="mb-3 text-[var(--primary-blue)] text-lg">Leads</h5>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="stat-card rounded-lg p-4 hover:shadow-md transition-all">
+                            <h6 class="text-gray-500 text-xs mb-2 flex items-center">
+                                <i class="bi bi-clipboard-data mr-1 text-blue-500 text-base"></i> Total Assigned
+                            </h6>
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-[var(--primary-blue)] text-xl mb-0" id="totalLeads">10</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card rounded-lg p-4 hover:shadow-md transition-all">
+                            <h6 class="text-gray-500 text-xs mb-2 flex items-center">
+                                <i class="bi bi-hourglass-split mr-1 text-orange-500 text-base"></i> In-Progress
+                            </h6>
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-[var(--primary-blue)] text-xl mb-0" id="inProgressLeads">0</h3>
+                            </div>
+                        </div>
+                        <a href="successful-leads.html" class="no-underline">
+                            <div class="stat-card rounded-lg p-4 hover:shadow-md transition-all">
+                                <h6 class="text-gray-500 text-xs mb-2 flex items-center">
+                                    <i class="bi bi-emoji-smile mr-1 text-green-500 text-base"></i> Successful
+                                </h6>
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-[var(--primary-blue)] text-xl mb-0" id="successfulLeads">4</h3>
+                                    <span class="badge bg-green-500 text-white rounded-full">+2 today</span>
+                                </div>
+                                <p class="text-gray-500 text-[0.7rem] mb-0">23 | $500</p>
+                            </div>
+                        </a>
+                        <a href="closed-leads.html" class="no-underline">
+                            <div class="stat-card rounded-lg p-4 hover:shadow-md transition-all">
+                                <h6 class="text-gray-500 text-xs mb-2 flex items-center">
+                                    <i class="bi bi-emoji-frown mr-1 text-red-500 text-base"></i> Unrealized
+                                </h6>
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-[var(--primary-blue)] text-xl mb-0" id="unluckyLeads">6</h3>
+                                    <span class="badge bg-gray-500 text-white rounded-full">+1 today</span>
+                                </div>
+                                <p class="text-gray-500 text-[0.7rem] mb-0">16 | $324</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis Charts -->
+        <section class="p-4 md:p-6">
+            <div class="container mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="stat-card bg-white p-4 rounded-lg shadow-sm">
+                        <h6 class="text-gray-500 text-sm mb-2 flex items-center justify-between">
+                            <span>Lead Status Distribution</span>
+                            <i class="bi bi-pie-chart-fill text-blue-500"></i>
+                        </h6>
+                        <div class="chart-container">
+                            <canvas id="leadsPieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="stat-card bg-white p-4 rounded-lg shadow-sm">
+                        <h6 class="text-gray-500 text-sm mb-2 flex items-center justify-between">
+                            <span>Monthly Sales</span>
+                            <i class="bi bi-bar-chart-fill text-blue-500"></i>
+                        </h6>
+                        <div class="chart-container">
+                            <canvas id="monthlySalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="stat-card bg-white p-4 rounded-lg shadow-sm">
+                        <h6 class="text-gray-500 text-sm mb-2 flex items-center justify-between">
+                            <span>Lead Trends</span>
+                            <i class="bi bi-graph-up text-blue-500"></i>
+                        </h6>
+                        <div class="chart-container">
+                            <canvas id="leadTrendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pending/In-Progress Leads Table -->
+        <section class="p-4 md:p-6">
+            <div class="container mx-auto">
+                <div class="payout-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h5 class="text-[var(--primary-blue)] text-lg font-semibold">Pending/In-Progress Leads for <span id="dealerNameInTable"></span></h5>
+                        <a href="#" class="text-[var(--primary-blue)] text-sm">View All</a>
+                    </div>
+                    <div class="table-container bg-white rounded-lg">
+                        <table id="leadsTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable(0, false, 'leadsTable')">Lead ID</th>
+                                    <th onclick="sortTable(1, false, 'leadsTable')">Date of Assigning</th>
+                                    <th onclick="sortTable(2, true, 'leadsTable')">Lead Age (Days)</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dynamic rows will be added by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const dealer = urlParams.get('dealer') || 'Unknown Dealer';
+
+        // Update dealer names
+        document.getElementById('dealerName').textContent = dealer;
+        document.getElementById('dealerNameInTable').textContent = dealer;
+
+        // Sample data based on dealer
+        const leadData = {
+            'Dealer García': [
+                { leadId: 'LD001', dateAssigned: '2025-08-15', status: 'Pending' },
+                { leadId: 'LD002', dateAssigned: '2025-08-10', status: 'In Progress' },
+                { leadId: 'LD003', dateAssigned: '2025-08-17', status: 'Pending' },
+                { leadId: 'LD009', dateAssigned: '2025-08-20', status: 'In Progress' },
+                { leadId: 'LD010', dateAssigned: '2025-08-22', status: 'Pending' }
+            ],
+            'Dealer López': [
+                { leadId: 'LD004', dateAssigned: '2025-08-12', status: 'In Progress' },
+                { leadId: 'LD005', dateAssigned: '2025-08-14', status: 'Pending' },
+                { leadId: 'LD011', dateAssigned: '2025-08-18', status: 'In Progress' }
+            ],
+            'Dealer Martínez': [
+                { leadId: 'LD006', dateAssigned: '2025-08-11', status: 'Pending' },
+                { leadId: 'LD007', dateAssigned: '2025-08-16', status: 'In Progress' },
+                { leadId: 'LD008', dateAssigned: '2025-08-09', status: 'Pending' },
+                { leadId: 'LD012', dateAssigned: '2025-08-21', status: 'In Progress' },
+                { leadId: 'LD013', dateAssigned: '2025-08-23', status: 'Pending' }
+            ]
+        };
+
+        const leads = leadData[dealer] || [];
+
+        // Update stats
+        const inProgress = leads.filter(lead => lead.status === 'In Progress').length;
+        const successful = 4;
+        const unlucky = 6;
+        const total = leads.length;
+        document.getElementById('inProgressLeads').textContent = inProgress;
+        document.getElementById('successfulLeads').textContent = successful;
+        document.getElementById('unluckyLeads').textContent = unlucky;
+        document.getElementById('totalLeads').textContent = total;
+
+        // Populate table
+        const tableBody = document.querySelector('#leadsTable tbody');
+        leads.forEach(lead => {
+            const currentDate = new Date('2025-09-04T14:25:00+05:30'); // Updated to current date and time
+            const assignedDate = new Date(lead.dateAssigned);
+            const age = Math.floor((currentDate - assignedDate) / (1000 * 60 * 60 * 24));
+            
+            const statusClass = lead.status === 'In Progress' ? 
+                'bg-orange-100 text-orange-800' : 'bg-blue-100 text-blue-800';
+            
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="font-medium">${lead.leadId}</td>
+                <td>${lead.dateAssigned}</td>
+                <td>${age} days</td>
+                <td><span class="px-2 py-1 rounded-full text-xs ${statusClass}">${lead.status}</span></td>
+                <td>
+                    <button class="bg-[var(--primary-blue)] text-white text-xs px-3 py-1 rounded hover:bg-blue-800 transition-colors">
+                        View Details
+                    </button>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        // Table sorting functionality
+        function sortTable(columnIndex, isNumeric = false, tableId = 'leadsTable') {
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th');
+            const currentHeader = headers[columnIndex];
+
+            // Remove existing sort indicators
+            headers.forEach(header => {
+                header.classList.remove('asc', 'desc');
+            });
+
+            // Set new sort indicator
+            const isAscending = !currentHeader.classList.contains('asc');
+            currentHeader.classList.toggle('asc', isAscending);
+            currentHeader.classList.toggle('desc', !isAscending);
+
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+
+                // Handle status column sorting
+                if (columnIndex === 3) {
+                    aValue = a.cells[columnIndex].querySelector('span').textContent.trim();
+                    bValue = b.cells[columnIndex].querySelector('span').textContent.trim();
+                }
+
+                if (isNumeric) {
+                    const numA = parseFloat(aValue.replace(/[^0-9.-]+/g, ''));
+                    const numB = parseFloat(bValue.replace(/[^0-9.-]+/g, ''));
+                    return isAscending ? numA - numB : numB - numA;
+                } else {
+                    return isAscending ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+                }
+            });
+
+            // Clear and re-add rows
+            while (tbody.firstChild) {
+                tbody.removeChild(tbody.firstChild);
+            }
+            
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Render pie chart for lead status distribution
+        const ctxPie = document.getElementById('leadsPieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'pie',
+            data: {
+                labels: ['Successful', 'Unlucky'],
+                datasets: [{
+                    data: [successful, unlucky],
+                    backgroundColor: ['#4caf50', '#f44336'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                },
+                layout: {
+                    padding: 15
+                }
+            }
+        });
+
+        // Sample data for monthly sales
+        const monthlySalesData = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+            datasets: [{
+                label: 'Monthly Sales ($)',
+                data: [12000, 15000, 18000, 22000, 25000, 28000, 30000, 32000],
+                backgroundColor: 'rgba(15, 102, 175, 0.7)',
+                borderColor: '#0f66af',
+                borderWidth: 2,
+                borderRadius: 5
+            }]
+        };
+
+        // Render bar chart for monthly sales
+        const ctxMonthlySales = document.getElementById('monthlySalesChart').getContext('2d');
+        new Chart(ctxMonthlySales, {
+            type: 'bar',
+            data: monthlySalesData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Sample data for lead trends
+        const leadTrendsData = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+            datasets: [{
+                label: 'Leads',
+                data: [20, 25, 30, 35, 40, 45, 50, 55],
+                borderColor: '#0f66af',
+                backgroundColor: 'rgba(15, 102, 175, 0.1)',
+                tension: 0.3,
+                fill: true,
+                pointBackgroundColor: '#0f66af',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 4
+            }]
+        };
+
+        // Render line chart for lead trends
+        const ctxLeadTrends = document.getElementById('leadTrendsChart').getContext('2d');
+        new Chart(ctxLeadTrends, {
+            type: 'line',
+            data: leadTrendsData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Set current date and time
+        const currentDateTime = new Date().toLocaleString('en-US', {
+            timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        const dateTimeElement = document.getElementById('currentDateTime');
+        if (dateTimeElement) {
+            dateTimeElement.textContent = currentDateTime;
+        }
+      if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+</body>
+</html>

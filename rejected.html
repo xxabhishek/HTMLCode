@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rejected Claims</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#0f66af',
+                        'light-blue': '#f2f9ff',
+                        'light-grey': '#ced4da',
+                        'hover-blue': '#084a8a',
+                        'highlight-yellow': '#ffd700',
+                        'secondary-grey': '#e5e7eb',
+                        'accent-green': '#10b981',
+                        'accent-red': '#ef4444',
+                        'text-dark': '#1f2937',
+                        'grey': '#9ca3af',
+                        'blue': '#3b82f6'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+            --highlight-yellow: #ffd700;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .custom-table th {
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .custom-table th::after {
+            content: '↕';
+            position: absolute;
+            right: 8px;
+            opacity: 0.5;
+        }
+        
+        .custom-table th.asc::after {
+            content: '↑';
+            opacity: 1;
+        }
+        
+        .custom-table th.desc::after {
+            content: '↓';
+            opacity: 1;
+        }
+        
+        .custom-table th.no-sort::after {
+            content: '';
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-montserrat text-sm">
+    <div class="container-fluid mx-auto px-0">
+        <div class="container-animate mx-auto px-0">
+            <!-- Drawer Menu -->
+            <div class="fixed top-0 -left-64 w-64 h-full bg-white shadow-lg transition-all duration-300 z-[1000] pt-20" id="drawerMenu">
+                <img src="assets/images/logo/bajaj-logo.svg" alt="Bajaj Logo" class="absolute top-2.5 left-2.5 h-[50px]">
+                <button class="absolute top-2.5 right-2.5 text-2xl bg-transparent border-none text-red-600 cursor-pointer z-[1002]" id="drawerClose">
+                    <i class="bi bi-x"></i>
+                </button>
+                <ul class="list-none p-0 m-0">
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-house-door-fill mr-2.5"></i> Home</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-people-fill mr-2.5"></i> Leads</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-500 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-bar-chart-fill mr-2.5"></i> Reports</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-gear-fill mr-2.5"></i> Settings</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-box-arrow-right mr-2.5"></i> Logout</a></li>
+                </ul>
+            </div>
+
+            <!-- Header -->
+            <header class="bg-[var(--primary-blue)] text-white py-2 shadow-sm relative">
+                <div class="flex items-center w-full">
+                    <button class="text-2xl bg-transparent border-none text-white cursor-pointer absolute top-2.5 left-2.5 z-[1001]" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold absolute top-2.5 left-12">Rejected Claims</h1>
+                    <a href="exe-dashboard.html" class="ml-auto text-2xl bg-transparent border-none text-white cursor-pointer mr-2.5">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <div class="container mx-auto px-4 py-6">
+                
+
+                <!-- Page Title and Stats -->
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800">Rejected Claims</h1>
+                    <p class="text-gray-600 mt-1">View all rejected incentive claims</p>
+                </div>
+
+                <!-- Claims Table Card -->
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <!-- Table Header -->
+                    <div class="bg-primary-blue text-white px-6 py-4">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-lg font-semibold">Rejected Claims Overview</h2>
+                            <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm">1 Claim</span>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="overflow-x-auto">
+                        <table class="custom-table min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" onclick="sortTable(0, true)">
+                                        Sr. No.
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" onclick="sortTable(1, true)">
+                                        Lead ID
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" onclick="sortTable(2, false)">
+                                        Exe. Name
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" onclick="sortTable(3, false)">
+                                        Claim Date
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" onclick="sortTable(4, true)">
+                                        Claim Amt
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" onclick="sortTable(5, false)">
+                                        Status
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider no-sort">
+                                        View
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">1</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">-LD003</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Mike Johnson</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2025-08-31</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">$4,515</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Rejected</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <a href="rejected-detail.html?leadId=-LD003" class="text-primary-blue hover:text-hover-blue">View</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Table sorting function
+        function sortTable(columnIndex, isNumeric = false) {
+            const table = document.querySelector('.custom-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th');
+            const currentHeader = headers[columnIndex];
+
+            headers.forEach(header => {
+                header.classList.remove('asc', 'desc');
+            });
+
+            const isAscending = !currentHeader.classList.contains('asc');
+            currentHeader.classList.toggle('asc', isAscending);
+            currentHeader.classList.toggle('desc', !isAscending);
+
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+
+                if (isNumeric) {
+                    const numA = parseFloat(aValue.replace(/[^0-9.-]+/g, '')) || 0;
+                    const numB = parseFloat(bValue.replace(/[^0-9.-]+/g, '')) || 0;
+                    return isAscending ? numA - numB : numB - numA;
+                } else {
+                    return isAscending ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+                }
+            });
+
+            while (tbody.firstChild) {
+                tbody.removeChild(tbody.firstChild);
+            }
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Drawer menu toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.toggle('-left-64');
+            drawer.classList.toggle('left-0');
+        });
+
+        document.getElementById('drawerClose').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.add('-left-64');
+            drawer.classList.remove('left-0');
+        });
+
+        // Service Worker Registration
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+                .then(reg => console.log("Service Worker registered:", reg))
+                .catch(err => console.log("Service Worker failed:", err));
+        }
+    
+    </script>
+</body>
+</html>

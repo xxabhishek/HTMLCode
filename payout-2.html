@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payouts</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+        }
+        
+        .bg-primary-blue {
+            background-color: var(--primary-blue);
+        }
+        
+        .text-primary-blue {
+            color: var(--primary-blue);
+        }
+
+        .border-grey {
+            border-color: var(--light-grey) !important;
+        }
+
+        .container-fluid {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .stat-card {
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            border-radius: 8px;
+            border: 1px solid var(--light-grey);
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            border-radius: 8px;
+            border: 1px solid var(--light-grey);
+        }
+
+        .chart-container {
+            max-width: 100%;
+            margin: 0 auto 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .container-fluid {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+            
+            header {
+                padding: 1rem 2rem !important;
+            }
+            
+            section {
+                padding: 1.5rem 2rem !important;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .container-fluid {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+            
+            section {
+                padding: 2rem 3rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Main Container -->
+    <div class="container-fluid p-0">
+        <!-- Header -->
+        <header class="bg-primary-blue text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h5 mb-0">Payouts</h1>
+                <div class="d-flex align-items-center">
+                    <a href="#" class="btn btn-sm btn-outline-light me-2">
+                        <i class="bi bi-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i> Distributor User
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="#">Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Payouts Section -->
+        <section class="p-3">
+            <h4 class="text-primary-blue mb-4"><i class="bi bi-wallet2 me-2" style="font-size: 1.5rem; color: var(--primary-blue);"></i>Payout Management</h4>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="p-3">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="stat-card shadow-sm">
+                        <h6 class="text-muted mb-2"><i class="bi bi-people-fill" style="color: #28a745;"></i> Total Executives</h6>
+                        <h3 class="mb-0 text-primary-blue">24</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card shadow-sm">
+                        <h6 class="text-muted mb-2"><i class="bi bi-cash-stack" style="color: #ff9800;"></i> Total Payouts</h6>
+                        <h3 class="mb-0 text-primary-blue">$1,85,000</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card shadow-sm">
+                        <h6 class="text-muted mb-2"><i class="bi bi-check-circle-fill" style="color: #4caf50;"></i> Paid Claims</h6>
+                        <h3 class="mb-0 text-primary-blue">42</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card shadow-sm">
+                        <h6 class="text-muted mb-2"><i class="bi bi-hourglass-split" style="color: #f44336;"></i> Pending Claims</h6>
+                        <h3 class="mb-0 text-primary-blue">15</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Section -->
+        <section class="p-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Executive Name</label>
+                    <select class="form-select" id="executiveFilter">
+                        <option value="">All Executives</option>
+                        <option value="John Doe">John Doe</option>
+                        <option value="Jane Smith">Jane Smith</option>
+                        <option value="Mike Johnson">Mike Johnson</option>
+                        <option value="Sarah Williams">Sarah Williams</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Claim Amount</label>
+                    <select class="form-select" id="amountFilter">
+                        <option value="">All Amounts</option>
+                        <option value="0-10000">$0 - $10,000</option>
+                        <option value="10000-25000">$10,000 - $25,000</option>
+                        <option value="25000-50000">$25,000 - $50,000</option>
+                        <option value="50000+">$50,000+</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Total Leads</label>
+                    <select class="form-select" id="leadsFilter">
+                        <option value="">All</option>
+                        <option value="0-10">0 - 10</option>
+                        <option value="10-25">10 - 25</option>
+                        <option value="25-50">25 - 50</option>
+                        <option value="50+">50+</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Successful Leads</label>
+                    <select class="form-select" id="successFilter">
+                        <option value="">All</option>
+                        <option value="0-10">0 - 10</option>
+                        <option value="10-25">10 - 25</option>
+                        <option value="25-50">25 - 50</option>
+                        <option value="50+">50+</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex justify-content-end">
+                    <button type="button" class="btn btn-outline-secondary me-2" id="resetFilters">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </button>
+                    <button type="button" class="btn btn-primary-blue" id="applyFilters">
+                        <i class="bi bi-funnel-fill"></i> Apply
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payouts Table -->
+        <section class="p-3">
+            <div class="table-responsive">
+                <table class="payouts-table bg-white rounded shadow-sm">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">
+                                <i class="bi bi-person-fill"></i> Executive
+                            </th>
+                            <th onclick="sortTable(1, true)">
+                                <i class="bi bi-list-check"></i> Total Leads
+                            </th>
+                            <th onclick="sortTable(2, true)">
+                                <i class="bi bi-check-circle-fill"></i> Vehicle Sales
+                            </th>
+                            <th onclick="sortTable(3, true)">
+                                <i class="bi bi-cash-stack"></i> Claim Amount
+                            </th>
+                            <th onclick="sortTable(4, true)">
+                                <i class="bi bi-wallet2"></i> Paid Amount
+                            </th>
+                            <th onclick="sortTable(5, true)">
+                                <i class="bi bi-cash-coin"></i> Balance Amount
+                            </th>
+                            <th>
+                                <i class="bi bi-currency-dollar"></i> Pay
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>John Doe</td>
+                            <td>18</td>
+                            <td><span class="badge bg-success">18</span></td>
+                            <td>$24,500</td>
+                            <td>$18,500</td>
+                            <td>$6,000</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary-blue pay-btn" onclick="navigateToPayDetails('John Doe', '$6,000')">
+                                    <i class="bi bi-currency-dollar"></i> Pay
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Jane Smith</td>
+                            <td>12</td>
+                            <td><span class="badge bg-success">15</span></td>
+                            <td>$18,200</td>
+                            <td>$15,200</td>
+                            <td>$3,000</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary-blue pay-btn" onclick="navigateToPayDetails('Jane Smith', '$3,000')">
+                                    <i class="bi bi-currency-dollar"></i> Pay
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Mike Johnson</td>
+                            <td>25</td>
+                            <td><span class="badge bg-success">25</span></td>
+                            <td>$32,800</td>
+                            <td>$25,800</td>
+                            <td>$7,000</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary-blue pay-btn" onclick="navigateToPayDetails('Mike Johnson', '$7,000')">
+                                    <i class="bi bi-currency-dollar"></i> Pay
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Sarah Williams</td>
+                            <td>9</td>
+                            <td><span class="badge bg-success">10</span></td>
+                            <td>$15,500</td>
+                            <td>$10,500</td>
+                            <td>$5,000</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary-blue pay-btn" onclick="navigateToPayDetails('Sarah Williams', '$5,000')">
+                                    <i class="bi bi-currency-dollar"></i> Pay
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Robert Brown</td>
+                            <td>20</td>
+                            <td><span class="badge bg-success">20</span></td>
+                            <td>$28,750</td>
+                            <td>$20,750</td>
+                            <td>$8,000</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary-blue pay-btn" onclick="navigateToPayDetails('Robert Brown', '$8,000')">
+                                    <i class="bi bi-currency-dollar"></i> Pay
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pagination -->
+        <section class="p-3">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">Previous</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <script>
+        // Table sorting functionality
+        function sortTable(columnIndex, isNumeric = false) {
+            const table = document.querySelector('.payouts-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th');
+            const currentHeader = headers[columnIndex];
+            
+            // Remove sort indicators from all headers
+            headers.forEach(header => {
+                const icon = header.querySelector('i:last-child');
+                if (icon) {
+                    icon.className = 'bi bi-arrow-down-up';
+                }
+            });
+            
+            // Determine sort direction
+            const isAscending = !currentHeader.classList.contains('asc');
+            currentHeader.classList.toggle('asc', isAscending);
+            currentHeader.classList.toggle('desc', !isAscending);
+            
+            // Update sort icon
+            const icon = currentHeader.querySelector('i:last-child');
+            if (icon) {
+                icon.className = isAscending ? 'bi bi-arrow-up' : 'bi bi-arrow-down';
+            }
+            
+            // Sort rows
+            rows.sort((a, b) => {
+                const aValue = a.cells[columnIndex].textContent.trim();
+                const bValue = b.cells[columnIndex].textContent.trim();
+                
+                if (isNumeric) {
+                    const numA = parseFloat(aValue.replace(/[^0-9.-]+/g, ''));
+                    const numB = parseFloat(bValue.replace(/[^0-9.-]+/g, ''));
+                    return isAscending ? numA - numB : numB - numA;
+                } else if (columnIndex === 5) { // Date column
+                    return isAscending 
+                        ? new Date(aValue) - new Date(bValue)
+                        : new Date(bValue) - new Date(aValue);
+                } else {
+                    return isAscending 
+                        ? aValue.localeCompare(bValue) 
+                        : bValue.localeCompare(aValue);
+                }
+            });
+            
+            // Re-add rows in sorted order
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Filter functionality
+        document.getElementById('applyFilters').addEventListener('click', function() {
+            const executive = document.getElementById('executiveFilter').value;
+            const amountRange = document.getElementById('amountFilter').value;
+            const leadsRange = document.getElementById('leadsFilter').value;
+            const successRange = document.getElementById('successFilter').value;
+            
+            const rows = document.querySelectorAll('.payouts-table tbody tr');
+            
+            rows.forEach(row => {
+                const execName = row.cells[0].textContent.trim();
+                const claimAmount = parseFloat(row.cells[3].textContent.replace(/[^0-9.-]+/g, ''));
+                const totalLeads = parseInt(row.cells[1].textContent.trim());
+                const successLeads = parseInt(row.cells[2].textContent.trim());
+                
+                // Executive filter
+                const execMatch = !executive || execName === executive;
+                
+                // Amount filter
+                let amountMatch = true;
+                if (amountRange) {
+                    if (amountRange === '0-10000') {
+                        amountMatch = claimAmount >= 0 && claimAmount <= 10000;
+                    } else if (amountRange === '10000-25000') {
+                        amountMatch = claimAmount > 10000 && claimAmount <= 25000;
+                    } else if (amountRange === '25000-50000') {
+                        amountMatch = claimAmount > 25000 && claimAmount <= 50000;
+                    } else if (amountRange === '50000+') {
+                        amountMatch = claimAmount > 50000;
+                    }
+                }
+                
+                // Leads filter
+                let leadsMatch = true;
+                if (leadsRange) {
+                    if (leadsRange === '0-10') {
+                        leadsMatch = totalLeads >= 0 && totalLeads <= 10;
+                    } else if (leadsRange === '10-25') {
+                        leadsMatch = totalLeads > 10 && totalLeads <= 25;
+                    } else if (leadsRange === '25-50') {
+                        leadsMatch = totalLeads > 25 && totalLeads <= 50;
+                    } else if (leadsRange === '50+') {
+                        leadsMatch = totalLeads > 50;
+                    }
+                }
+                
+                // Success filter
+                let successMatch = true;
+                if (successRange) {
+                    if (successRange === '0-10') {
+                        successMatch = successLeads >= 0 && successLeads <= 10;
+                    } else if (successRange === '10-25') {
+                        successMatch = successLeads > 10 && successLeads <= 25;
+                    } else if (successRange === '25-50') {
+                        successMatch = successLeads > 25 && successLeads <= 50;
+                    } else if (successRange === '50+') {
+                        successMatch = successLeads > 50;
+                    }
+                }
+                
+                // Show/hide row based on filters
+                if (execMatch && amountMatch && leadsMatch && successMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Reset filters
+        document.getElementById('resetFilters').addEventListener('click', function() {
+            document.getElementById('executiveFilter').value = '';
+            document.getElementById('amountFilter').value = '';
+            document.getElementById('leadsFilter').value = '';
+            document.getElementById('successFilter').value = '';
+            
+            const rows = document.querySelectorAll('.payouts-table tbody tr');
+            rows.forEach(row => {
+                row.style.display = '';
+            });
+        });
+
+        // Navigate to Pay Details page
+        function navigateToPayDetails(executive, balance) {
+            window.location.href = `pay-details.html?executive=${encodeURIComponent(executive)}&balance=${encodeURIComponent(balance)}`;
+        }
+      if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+</body>
+</html>

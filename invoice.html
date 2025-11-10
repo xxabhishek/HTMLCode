@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+    <meta name="theme-color" content="#0f66af">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#0f66af',
+                        'light-blue': '#f2f9ff',
+                        'light-grey': '#ced4da',
+                        'hover-blue': '#084a8a',
+                        'success-green': '#10b981',
+                        'success-green-hover': '#059669',
+                        'warning-orange': '#f59e0b',
+                        'danger-red': '#ef4444',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+
+        .journey-step {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .journey-step:not(:last-child):after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background-color: #e5e7eb;
+            z-index: 1;
+        }
+
+        .journey-step.active:not(:last-child):after {
+            background-color: var(--primary-blue);
+        }
+
+        .journey-step.completed:not(:last-child):after {
+            background-color: #10b981;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #e5e7eb;
+            color: #6b7280;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .journey-step.active .step-icon {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .journey-step.completed .step-icon {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .step-label {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            text-align: center;
+            color: #6b7280;
+            transition: all 0.3s ease;
+        }
+
+        .journey-step.active .step-label {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .journey-step.completed .step-label {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-blue);
+        }
+
+        .active-step-action {
+            display: none;
+            margin-top: 1rem;
+            width: 100%;
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .active-step-action.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .mobile-action-button {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .mobile-action-button.download {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .mobile-action-button.submit {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .mobile-action-button.received {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .mobile-action-button:disabled {
+            background-color: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        header {
+            width: 100%;
+            margin: 0;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        @media (max-width: 640px) {
+            .mobile-layout {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .mobile-details-row {
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+
+            .mobile-journey-row {
+                width: 100%;
+            }
+
+            .journey-steps {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                justify-content: space-between;
+            }
+
+            .journey-step {
+                flex: 1 1 20%;
+                min-width: 40px;
+            }
+
+            .journey-step:not(:last-child):after {
+                top: 15px;
+                width: 80%;
+                left: 60%;
+            }
+
+            .step-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 0.875rem;
+            }
+
+            .step-label {
+                display: none;
+            }
+
+            .journey-step button,
+            .journey-step .submission-checkbox,
+            .journey-step select {
+                display: none;
+            }
+
+            .journey-container {
+                padding: 1rem;
+                background-color: #f2f9ff;
+            }
+
+            .grid-cols-2 {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .mobile-details-row .flex {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .mobile-details-row .ml-4 {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+        }
+
+        @media (min-width: 641px) {
+            .journey-container {
+                background-color: #f2f9ff;
+            }
+            
+            .active-step-action {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-montserrat text-sm">
+    <!-- Main Container -->
+    <div class="container-fluid mx-auto">
+        <div class="container-animate mx-auto px-0">
+            <!-- Drawer Menu -->
+            <div class="fixed top-0 -left-64 w-64 h-full bg-white shadow-lg transition-all duration-300 z-[1000] pt-20" id="drawerMenu">
+                <img src="assets/images/logo/bajaj-logo.svg" alt="Bajaj Logo" class="absolute top-2.5 left-2.5 h-[50px]">
+                <button class="absolute top-2.5 right-2.5 text-2xl bg-transparent border-none text-red-600 cursor-pointer z-[1002]" id="drawerClose">
+                    <i class="bi bi-x"></i>
+                </button>
+                <ul class="list-none p-0 m-0">
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-house-door-fill mr-2.5"></i> Home</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-people-fill mr-2.5"></i> Leads</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-500 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-bar-chart-fill mr-2.5"></i> Reports</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-gear-fill mr-2.5"></i> Settings</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-box-arrow-right mr-2.5"></i> Logout</a></li>
+                </ul>
+            </div>
+
+            <!-- Header -->
+            <header class="bg-[var(--primary-blue)] text-white py-2 shadow-sm relative">
+                <div class="flex items-center w-full px-4">
+                    <button class="text-2xl bg-transparent border-none text-white cursor-pointer" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold ml-3">Invoices (3)</h1>
+                    <a href="exe-dashboard.html" class="ml-auto text-2xl bg-transparent border-none text-white cursor-pointer">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Invoices Section -->
+            <section class="p-4 sm:p-6 xl:p-8">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+                        <div class="flex items-center gap-2">
+                            <label for="sortInvoices" class="text-xs font-medium text-gray-600">Sort Invoices by Age:</label>
+                            <select id="sortInvoices" class="border border-gray-300 rounded px-2 py-1 text-xs bg-white focus:ring-2 focus:ring-primary-blue">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                            </select>
+                            <button id="applySortBtn" class="bg-[var(--primary-blue)] hover:bg-[var(--hover-blue)] text-white text-xs px-3 py-1 rounded transition-transform duration-200">Apply</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4">
+                        <!-- Invoice 1 -->
+                        <div>
+                            <div class="invoice-card bg-white p-4 rounded-lg shadow-sm" data-invoice-id="1">
+                                <div class="mobile-layout">
+                                    <!-- Top Row: Invoice Details -->
+                                    <div class="mobile-details-row">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <h6 class="text-base font-semibold mb-1">Invoice INV001</h6>
+                                                <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                    <p class="text-sm text-gray-500">Date: <span class="font-bold">29-08-2025</span></p>
+                                                    <p class="text-sm text-gray-500">Credit Notes: <span class="font-bold">2</span></p>
+                                                    <p class="text-sm text-gray-500">Total Leads: <span class="font-bold">7</span></p>
+                                                    <p class="text-sm text-gray-500"><i class="bi bi-currency-dollar mr-1"></i> : <span class="font-bold">1,450</span></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Bottom Row: Journey/Roadmap -->
+                                    <div class="mobile-journey-row">
+                                        <div class="journey-container p-4 rounded-lg mt-2">
+                                            <h6 class="text-sm font-semibold text-gray-700 mb-3">Invoice Journey</h6>
+                                            <div class="flex journey-steps">
+                                                <div class="journey-step completed" data-step="generate">
+                                                    <div class="step-icon" data-action="generate" data-invoice-id="1">
+                                                        <i class="bi bi-receipt"></i>
+                                                    </div>
+                                                    <div class="step-label">Generated</div>
+                                                    <button class="mt-2 text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-action="generate" data-invoice-id="1">Generated</button>
+                                                </div>
+                                                <div class="journey-step active" data-step="download">
+                                                    <div class="step-icon" data-action="download" data-invoice-id="1">
+                                                        <i class="bi bi-download"></i>
+                                                    </div>
+                                                    <div class="step-label">Download</div>
+                                                    <button class="mt-2 text-xs bg-[var(--primary-blue)] text-white px-2 py-1 rounded" data-action="download" data-invoice-id="1">Download</button>
+                                                </div>
+                                                <div class="journey-step" data-step="submitted">
+                                                    <div class="step-icon" data-action="submitted" data-invoice-id="1">
+                                                        <i class="bi bi-send-check"></i>
+                                                    </div>
+                                                    <div class="step-label">Submitted</div>
+                                                    <div class="mt-2 flex gap-1">
+                                                        <input type="checkbox" class="submission-checkbox hidden" data-invoice-id="1" id="submitted-1">
+                                                        <label for="submitted-1" class="text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-action="submitted">Mark</label>
+                                                    </div>
+                                                </div>
+                                                <div class="journey-step" data-step="received">
+                                                    <div class="step-icon" data-action="received" data-invoice-id="1">
+                                                        <i class="bi bi-currency-dollar"></i>
+                                                    </div>
+                                                    <div class="step-label">Received</div>
+                                                    <div class="mt-2 flex gap-1">
+                                                        <select class="text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-invoice-id="1" data-action="received">
+                                                            <option value="">Select</option>
+                                                            <option value="yes">Yes</option>
+                                                            <option value="no">No</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="active-step-action"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Invoice 2 -->
+                        <div>
+                            <div class="invoice-card bg-white p-4 rounded-lg shadow-sm" data-invoice-id="2">
+                                <div class="mobile-layout">
+                                    <!-- Top Row: Invoice Details -->
+                                    <div class="mobile-details-row">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <h6 class="text-base font-semibold mb-1">Invoice INV002</h6>
+                                                <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                    <p class="text-sm text-gray-500">Date: <span class="font-bold">01-09-2025</span></p>
+                                                    <p class="text-sm text-gray-500">Credit Notes: <span class="font-bold">1</span></p>
+                                                    <p class="text-sm text-gray-500">Total Leads: <span class="font-bold">3</span></p>
+                                                    <p class="text-sm text-gray-500"><i class="bi bi-currency-dollar mr-1"></i>: <span class="font-bold">650</span></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Bottom Row: Journey/Roadmap -->
+                                    <div class="mobile-journey-row">
+                                        <div class="journey-container p-4 rounded-lg mt-2">
+                                            <h6 class="text-sm font-semibold text-gray-700 mb-3">Invoice Journey</h6>
+                                            <div class="flex journey-steps">
+                                                <div class="journey-step completed" data-step="generate">
+                                                    <div class="step-icon" data-action="generate" data-invoice-id="2">
+                                                        <i class="bi bi-receipt"></i>
+                                                    </div>
+                                                    <div class="step-label">Generated</div>
+                                                    <button class="mt-2 text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-action="generate" data-invoice-id="2">Generated</button>
+                                                </div>
+                                                <div class="journey-step completed" data-step="download">
+                                                    <div class="step-icon" data-action="download" data-invoice-id="2">
+                                                        <i class="bi bi-download"></i>
+                                                    </div>
+                                                    <div class="step-label">Downloaded</div>
+                                                    <button class="mt-2 text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-action="download" data-invoice-id="2">Downloaded</button>
+                                                </div>
+                                                <div class="journey-step active" data-step="submitted">
+                                                    <div class="step-icon" data-action="submitted" data-invoice-id="2">
+                                                        <i class="bi bi-send-check"></i>
+                                                    </div>
+                                                    <div class="step-label">Submitted</div>
+                                                    <div class="mt-2 flex gap-1">
+                                                        <input type="checkbox" class="submission-checkbox" data-invoice-id="2" id="submitted-2">
+                                                        <label for="submitted-2" class="text-xs bg-[var(--primary-blue)] text-white px-2 py-1 rounded cursor-pointer" data-action="submitted">Mark</label>
+                                                    </div>
+                                                </div>
+                                                <div class="journey-step" data-step="received">
+                                                    <div class="step-icon" data-action="received" data-invoice-id="2">
+                                                        <i class="bi bi-currency-dollar"></i>
+                                                    </div>
+                                                    <div class="step-label">Received</div>
+                                                    <div class="mt-2 flex gap-1">
+                                                        <select class="text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-invoice-id="2" data-action="received">
+                                                            <option value="">Select</option>
+                                                            <option value="yes">Yes</option>
+                                                            <option value="no">No</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="active-step-action"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Invoice 3 -->
+                        <div>
+                            <div class="invoice-card bg-white p-4 rounded-lg shadow-sm" data-invoice-id="3">
+                                <div class="mobile-layout">
+                                    <!-- Top Row: Invoice Details -->
+                                    <div class="mobile-details-row">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <h6 class="text-base font-semibold mb-1">Invoice INV003</h6>
+                                                <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                    <p class="text-sm text-gray-500">Date: <span class="font-bold">03-09-2025</span></p>
+                                                    <p class="text-sm text-gray-500">Credit Notes: <span class="font-bold">3</span></p>
+                                                    <p class="text-sm text-gray-500">Total Leads: <span class="font-bold">12</span></p>
+                                                    <p class="text-sm text-gray-500"><i class="bi bi-currency-dollar mr-1"></i> : <span class="font-bold">2,400</span></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Bottom Row: Journey/Roadmap -->
+                                    <div class="mobile-journey-row">
+                                        <div class="journey-container p-4 rounded-lg mt-2">
+                                            <h6 class="text-sm font-semibold text-gray-700 mb-3">Invoice Journey</h6>
+                                            <div class="flex journey-steps">
+                                                <div class="journey-step completed" data-step="generate">
+                                                    <div class="step-icon" data-action="generate" data-invoice-id="3">
+                                                        <i class="bi bi-receipt"></i>
+                                                    </div>
+                                                    <div class="step-label">Generated</div>
+                                                    <button class="mt-2 text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-action="generate" data-invoice-id="3">Generated</button>
+                                                </div>
+                                                <div class="journey-step completed" data-step="download">
+                                                    <div class="step-icon" data-action="download" data-invoice-id="3">
+                                                        <i class="bi bi-download"></i>
+                                                    </div>
+                                                    <div class="step-label">Downloaded</div>
+                                                    <button class="mt-2 text-xs bg-gray-400 text-white px-2 py-1 rounded opacity-50 cursor-not-allowed" disabled data-action="download" data-invoice-id="3">Downloaded</button>
+                                                </div>
+                                                <div class="journey-step completed" data-step="submitted">
+                                                    <div class="step-icon" data-action="submitted" data-invoice-id="3">
+                                                        <i class="bi bi-send-check"></i>
+                                                    </div>
+                                                    <div class="step-label">Submitted</div>
+                                                    <div class="mt-2 flex gap-1">
+                                                        <input type="checkbox" class="submission-checkbox hidden" data-invoice-id="3" id="submitted-3" checked>
+                                                        <label for="submitted-3" class="text-xs bg-green-500 text-white px-2 py-1 rounded cursor-default" data-action="submitted">Submitted</label>
+                                                    </div>
+                                                </div>
+                                                <div class="journey-step active" data-step="received">
+                                                    <div class="step-icon" data-action="received" data-invoice-id="3">
+                                                        <i class="bi bi-currency-dollar"></i>
+                                                    </div>
+                                                    <div class="step-label">Received</div>
+                                                    <div class="mt-2 flex gap-1">
+                                                        <select class="text-xs bg-[var(--primary-blue)] text-white px-2 py-1 rounded cursor-pointer" data-invoice-id="3" data-action="received">
+                                                            <option value="">Select</option>
+                                                            <option value="yes">Yes</option>
+                                                            <option value="no">No</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="active-step-action"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Invoice Data
+        const invoiceData = {
+            1: {
+                invoiceNumber: "INV001",
+                generationDate: "29-08-2025",
+                creditNotesCount: "2",
+                totalLeads: "7",
+                totalAmount: "1,450",
+                status: "generated" // generated, downloaded, submitted, received
+            },
+            2: {
+                invoiceNumber: "INV002",
+                generationDate: "01-09-2025",
+                creditNotesCount: "1",
+                totalLeads: "3",
+                totalAmount: "650",
+                status: "downloaded" // generated, downloaded, submitted, received
+            },
+            3: {
+                invoiceNumber: "INV003",
+                generationDate: "03-09-2025",
+                creditNotesCount: "3",
+                totalLeads: "12",
+                totalAmount: "2,400",
+                status: "submitted" // generated, downloaded, submitted, received
+            }
+        };
+
+        // Drawer menu toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.toggle('-left-64');
+            drawer.classList.toggle('left-0');
+        });
+
+        document.getElementById('drawerClose').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.add('-left-64');
+            drawer.classList.remove('left-0');
+        });
+
+        // Filter apply button
+        document.getElementById('applySortBtn').addEventListener('click', () => {
+            const sortOption = document.getElementById('sortInvoices').value;
+            console.log('Sort applied:', sortOption);
+            const container = document.querySelector('.grid-cols-1');
+            const cards = Array.from(container.children);
+
+            cards.sort((a, b) => {
+                const idA = a.querySelector('.invoice-card').getAttribute('data-invoice-id');
+                const idB = b.querySelector('.invoice-card').getAttribute('data-invoice-id');
+                const dataA = invoiceData[idA];
+                const dataB = invoiceData[idB];
+
+                const dateA = new Date(dataA.generationDate.split('-').reverse().join('-'));
+                const dateB = new Date(dataB.generationDate.split('-').reverse().join('-'));
+
+                return sortOption === 'newest' ? dateB - dateA : dateA - dateB;
+            });
+
+            container.innerHTML = '';
+            cards.forEach(card => container.appendChild(card));
+        });
+
+        // Mobile view: Show action on step icon click
+        function setupMobileStepInteractions() {
+            if (window.innerWidth <= 640) {
+                document.querySelectorAll('.step-icon').forEach(icon => {
+                    icon.addEventListener('click', handleStepIconClick);
+                });
+            }
+        }
+
+        function handleStepIconClick(event) {
+            event.stopPropagation();
+            
+            const action = this.getAttribute('data-action');
+            const invoiceId = this.getAttribute('data-invoice-id');
+            const journeyContainer = this.closest('.journey-container');
+            const activeStepAction = journeyContainer.querySelector('.active-step-action');
+
+            console.log(`Mobile: Icon clicked - action=${action}, invoiceId=${invoiceId}`);
+
+            // Clear previous action content
+            activeStepAction.innerHTML = '';
+            activeStepAction.classList.add('active');
+
+            // Create appropriate action button based on the step
+            let actionElement;
+            
+            switch(action) {
+                case 'download':
+                    actionElement = createDownloadButton(invoiceId);
+                    break;
+                case 'submitted':
+                    actionElement = createSubmittedCheckbox(invoiceId);
+                    break;
+                case 'received':
+                    actionElement = createReceivedDropdown(invoiceId);
+                    break;
+                default:
+                    // For generate step, no action needed as it's always completed
+                    return;
+            }
+
+            if (actionElement) {
+                activeStepAction.appendChild(actionElement);
+            }
+
+            // Hide other active-step-action containers
+            document.querySelectorAll('.active-step-action').forEach(container => {
+                if (container !== activeStepAction) {
+                    container.classList.remove('active');
+                    container.innerHTML = '';
+                }
+            });
+        }
+
+        function createDownloadButton(invoiceId) {
+            const button = document.createElement('button');
+            button.className = 'mobile-action-button download';
+            button.textContent = 'Download Invoice';
+            button.addEventListener('click', () => {
+                console.log(`Mobile: Download button clicked for invoiceId=${invoiceId}`);
+                downloadInvoice(invoiceId);
+                // Hide the action after clicking
+                button.closest('.active-step-action').classList.remove('active');
+            });
+            return button;
+        }
+
+        function createSubmittedCheckbox(invoiceId) {
+            const container = document.createElement('div');
+            container.className = 'flex items-center justify-center gap-2';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `mobile-submitted-${invoiceId}`;
+            checkbox.className = 'w-4 h-4 text-primary-blue bg-gray-100 border-gray-300 rounded focus:ring-primary-blue';
+            
+            const label = document.createElement('label');
+            label.htmlFor = `mobile-submitted-${invoiceId}`;
+            label.className = 'text-sm font-medium text-gray-700';
+            label.textContent = 'Mark as Submitted';
+            
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    console.log(`Mobile: Submitted checkbox checked for invoiceId=${invoiceId}`);
+                    markAsSubmitted(invoiceId);
+                    label.textContent = 'Submitted';
+                    label.classList.add('text-green-600');
+                    checkbox.disabled = true;
+                    
+                    // Hide the action after checking
+                    setTimeout(() => {
+                        container.closest('.active-step-action').classList.remove('active');
+                    }, 1000);
+                }
+            });
+            
+            container.appendChild(checkbox);
+            container.appendChild(label);
+            return container;
+        }
+
+        function createReceivedDropdown(invoiceId) {
+            const container = document.createElement('div');
+            container.className = 'w-full';
+            
+            const select = document.createElement('select');
+            select.className = 'mobile-action-button received w-full';
+            select.innerHTML = `
+                <option value="">Select Incentive Status</option>
+                <option value="yes">Incentive Received</option>
+                <option value="no">Incentive Not Received</option>
+            `;
+            
+            select.addEventListener('change', function() {
+                const value = this.value;
+                console.log(`Mobile: Received dropdown changed to ${value} for invoiceId=${invoiceId}`);
+                if (value === 'yes' || value === 'no') {
+                    markIncentiveReceived(invoiceId, value === 'yes');
+                    // Hide the action after selection
+                    setTimeout(() => {
+                        container.closest('.active-step-action').classList.remove('active');
+                    }, 1000);
+                }
+            });
+            
+            container.appendChild(select);
+            return container;
+        }
+
+        // Desktop view event listeners
+        document.querySelectorAll('[data-action="download"]').forEach(button => {
+            if (button.tagName === 'BUTTON') {
+                button.addEventListener('click', function() {
+                    const invoiceId = this.getAttribute('data-invoice-id');
+                    console.log(`Desktop: Download button clicked for invoiceId=${invoiceId}`);
+                    downloadInvoice(invoiceId);
+                });
+            }
+        });
+
+        // Submission checkboxes
+        document.querySelectorAll('.submission-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const invoiceId = this.getAttribute('data-invoice-id');
+                const label = this.nextElementSibling;
+                
+                if (this.checked) {
+                    console.log(`Desktop: Submitted checkbox checked for invoiceId=${invoiceId}`);
+                    markAsSubmitted(invoiceId);
+                    label.textContent = 'Submitted';
+                    label.classList.remove('bg-[var(--primary-blue)]', 'cursor-pointer');
+                    label.classList.add('bg-green-500', 'cursor-default');
+                    
+                    const receivedDropdown = document.querySelector(`select[data-invoice-id="${invoiceId}"]`);
+                    if (receivedDropdown) {
+                        receivedDropdown.disabled = false;
+                        receivedDropdown.classList.remove('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+                        receivedDropdown.classList.add('bg-[var(--primary-blue)]', 'cursor-pointer');
+                    }
+                }
+            });
+        });
+
+        // Incentive received dropdowns
+        document.querySelectorAll('select[data-invoice-id]').forEach(dropdown => {
+            dropdown.addEventListener('change', function() {
+                const invoiceId = this.getAttribute('data-invoice-id');
+                const value = this.value;
+                
+                console.log(`Desktop: Received dropdown changed to ${value} for invoiceId=${invoiceId}`);
+                if (value === 'yes') {
+                    markIncentiveReceived(invoiceId, true);
+                } else if (value === 'no') {
+                    markIncentiveReceived(invoiceId, false);
+                }
+            });
+        });
+
+        // Download invoice function
+        function downloadInvoice(invoiceId) {
+            console.log('Downloading invoice:', invoiceId);
+            
+            invoiceData[invoiceId].status = 'downloaded';
+            
+            const journeyContainer = document.querySelector(`[data-invoice-id="${invoiceId}"] .journey-steps`);
+            const downloadStep = journeyContainer.querySelector('[data-step="download"]');
+            const submittedStep = journeyContainer.querySelector('[data-step="submitted"]');
+            const downloadButton = downloadStep.querySelector('button');
+            const submissionCheckbox = submittedStep.querySelector('.submission-checkbox');
+            const submissionLabel = submittedStep.querySelector('label');
+            
+            downloadStep.classList.remove('active');
+            downloadStep.classList.add('completed');
+            downloadButton.textContent = 'Downloaded';
+            downloadButton.classList.remove('bg-[var(--primary-blue)]');
+            downloadButton.classList.add('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+            downloadButton.disabled = true;
+            
+            submittedStep.classList.add('active');
+            submissionCheckbox.classList.remove('hidden');
+            submissionLabel.classList.remove('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+            submissionLabel.classList.add('bg-[var(--primary-blue)]', 'cursor-pointer');
+            
+            alert('Invoice downloaded successfully!');
+        }
+
+        // Mark as submitted function
+        function markAsSubmitted(invoiceId) {
+            console.log('Marking as submitted for invoice:', invoiceId);
+            
+            invoiceData[invoiceId].status = 'submitted';
+            
+            const journeyContainer = document.querySelector(`[data-invoice-id="${invoiceId}"] .journey-steps`);
+            const submittedStep = journeyContainer.querySelector('[data-step="submitted"]');
+            const receivedStep = journeyContainer.querySelector('[data-step="received"]');
+            const submissionCheckbox = submittedStep.querySelector('.submission-checkbox');
+            const submissionLabel = submittedStep.querySelector('label');
+            const receivedDropdown = receivedStep.querySelector('select');
+            
+            submittedStep.classList.remove('active');
+            submittedStep.classList.add('completed');
+            submissionCheckbox.checked = true;
+            submissionLabel.textContent = 'Submitted';
+            submissionLabel.classList.remove('bg-[var(--primary-blue)]', 'cursor-pointer');
+            submissionLabel.classList.add('bg-green-500', 'cursor-default');
+            
+            receivedStep.classList.add('active');
+            receivedDropdown.disabled = false;
+            receivedDropdown.classList.remove('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+            receivedDropdown.classList.add('bg-[var(--primary-blue)]', 'cursor-pointer');
+            
+            alert('Invoice marked as submitted!');
+        }
+
+        // Mark incentive received function
+        function markIncentiveReceived(invoiceId, received) {
+            console.log(`Marking incentive ${received ? 'received' : 'not received'} for invoice:`, invoiceId);
+            
+            invoiceData[invoiceId].status = received ? 'received' : 'submitted';
+            
+            const journeyContainer = document.querySelector(`[data-invoice-id="${invoiceId}"] .journey-steps`);
+            const receivedStep = journeyContainer.querySelector('[data-step="received"]');
+            const receivedDropdown = receivedStep.querySelector('select');
+            
+            if (received) {
+                receivedStep.classList.remove('active');
+                receivedStep.classList.add('completed');
+                receivedDropdown.disabled = true;
+                receivedDropdown.classList.remove('bg-[var(--primary-blue)]', 'cursor-pointer');
+                receivedDropdown.classList.add('bg-green-500', 'cursor-default');
+            }
+            
+            alert(`Incentive marked as ${received ? 'received' : 'not received'}!`);
+        }
+
+        // Initialize the UI based on current status
+        function initializeUI() {
+            Object.keys(invoiceData).forEach(id => {
+                const status = invoiceData[id].status;
+                const journeyContainer = document.querySelector(`[data-invoice-id="${id}"] .journey-steps`);
+                
+                if (status === 'downloaded') {
+                    const downloadStep = journeyContainer.querySelector('[data-step="download"]');
+                    const submittedStep = journeyContainer.querySelector('[data-step="submitted"]');
+                    const downloadButton = downloadStep.querySelector('button');
+                    const submissionCheckbox = submittedStep.querySelector('.submission-checkbox');
+                    const submissionLabel = submittedStep.querySelector('label');
+                    
+                    downloadStep.classList.add('completed');
+                    downloadButton.textContent = 'Downloaded';
+                    downloadButton.classList.add('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+                    downloadButton.disabled = true;
+                    
+                    submittedStep.classList.add('active');
+                    submissionCheckbox.classList.remove('hidden');
+                    submissionLabel.classList.remove('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+                    submissionLabel.classList.add('bg-[var(--primary-blue)]', 'cursor-pointer');
+                    
+                } else if (status === 'submitted') {
+                    const downloadStep = journeyContainer.querySelector('[data-step="download"]');
+                    const submittedStep = journeyContainer.querySelector('[data-step="submitted"]');
+                    const receivedStep = journeyContainer.querySelector('[data-step="received"]');
+                    const downloadButton = downloadStep.querySelector('button');
+                    const submissionCheckbox = submittedStep.querySelector('.submission-checkbox');
+                    const submissionLabel = submittedStep.querySelector('label');
+                    const receivedDropdown = receivedStep.querySelector('select');
+                    
+                    downloadStep.classList.add('completed');
+                    downloadButton.textContent = 'Downloaded';
+                    downloadButton.classList.add('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+                    downloadButton.disabled = true;
+                    
+                    submittedStep.classList.add('completed');
+                    submissionCheckbox.checked = true;
+                    submissionLabel.textContent = 'Submitted';
+                    submissionLabel.classList.add('bg-green-500', 'cursor-default');
+                    
+                    receivedStep.classList.add('active');
+                    receivedDropdown.disabled = false;
+                    receivedDropdown.classList.remove('bg-gray-400', 'opacity-50', 'cursor-not-allowed');
+                    receivedDropdown.classList.add('bg-[var(--primary-blue)]', 'cursor-pointer');
+                }
+            });
+
+            // Setup mobile interactions after initializing UI
+            setupMobileStepInteractions();
+        }
+
+        // Close active step actions when clicking outside
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth <= 640) {
+                const activeActions = document.querySelectorAll('.active-step-action.active');
+                activeActions.forEach(action => {
+                    if (!action.contains(event.target) && !event.target.classList.contains('step-icon')) {
+                        action.classList.remove('active');
+                        action.innerHTML = '';
+                    }
+                });
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', initializeUI);
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+                .then(reg => console.log("Service Worker registered:", reg))
+                .catch(err => console.log("Service Worker failed:", err));
+        }
+    </script>
+</body>
+</html>

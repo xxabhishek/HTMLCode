@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Lead Management Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons CDN (for password toggle icon) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Montserrat Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom variables for consistent theming */
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+            --highlight-yellow: #ffd700;
+            --card-blue: #f2f9ff;
+        }
+
+        /* Apply Montserrat font with smaller base font size */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem; /* Reduced base font size */
+        }
+
+        /* Custom animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Apply fadeIn animation to container */
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* Password toggle icon */
+        .password-toggle {
+            cursor: pointer;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--light-grey);
+            font-size: 0.85rem; /* Reduced icon size */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            body {
+                font-size: 0.85rem; /* Further reduce font size on mobile */
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <!-- Main Container -->
+    <div class="container-animate container mx-auto flex justify-center items-center min-h-screen px-4">
+        <div class="w-full max-w-xs sm:max-w-md md:max-w-lg lg:max-w-sm">
+            <div class="bg-[var(--card-blue)] p-6 sm:p-8 rounded-lg shadow-sm">
+                <!-- Logo -->
+                <div class="text-center mb-6">
+                    <img src="assets/images/logo/bajaj-logo.svg" alt="Bajaj Logo" class="w-full max-h-12 mx-auto mb-3">
+                </div>
+                <!-- Login Form -->
+                <form id="loginForm" action="exe-dashboard.html">
+                    <div class="mb-4">
+                        <label for="username" class="block text-gray-500 text-sm mb-2">Username</label>
+                        <input type="text" class="w-full p-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-blue)]" id="username" placeholder="Enter username" required>
+                    </div>
+                    <div class="mb-4 relative">
+                        <label for="password" class="block text-gray-500 text-sm mb-2">Password</label>
+                        <input type="password" class="w-full p-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-blue)]" id="password" placeholder="Enter password" required>
+                        <i class="bi bi-eye-slash password-toggle" id="togglePassword"></i>
+                    </div>
+                    <div class="flex flex-col items-center gap-2 mb-4">
+                        <div class="flex items-center">
+                            <input type="checkbox" class="h-4 w-4 text-[var(--primary-blue)] border-gray-300 rounded focus:ring-[var(--primary-blue)]" id="rememberMe">
+                            <label for="rememberMe" class="ml-2 text-gray-500 text-sm">Remember me</label>
+                        </div>
+                        <a href="forgot-password.html" class="text-[var(--primary-blue)] no-underline text-sm hover:underline">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="w-full bg-[var(--primary-blue)] text-white py-2 rounded-md text-sm hover:bg-[#084a8a] hover:scale-105 transition-all duration-300">Login</button>
+                </form>
+                <!-- Error Message -->
+                <div id="errorMessage" class="text-red-500 text-center mt-3 hidden text-sm">
+                    Invalid username or password.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password toggle functionality
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            togglePassword.classList.toggle('bi-eye');
+            togglePassword.classList.toggle('bi-eye-slash');
+        });
+
+        // Form validation
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (username === 'demo' && password === 'demo123') {
+                errorMessage.classList.add('hidden');
+                // Redirect to dashboard (successful login)
+                window.location.href = 'exe-dashboard.html';
+            } else {
+                errorMessage.classList.remove('hidden');
+            }
+        });
+
+        // Service Worker Registration
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+                .then(reg => console.log("Service Worker registered:", reg))
+                .catch(err => console.log("Service Worker failed:", err));
+        }
+    </script>
+</body>
+
+</html>
+

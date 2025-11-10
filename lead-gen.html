@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Generation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#0f66af',
+                        'light-blue': '#f2f9ff',
+                        'light-grey': '#ced4da',
+                        'hover-blue': '#084a8a',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .container-animate { animation: fadeIn 0.5s ease-in; }
+        .model-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            border-color: #0f66af;
+        }
+        .model-card.selected {
+            border: 2px solid #0f66af;
+            background-color: rgba(15, 102, 175, 0.05);
+        }
+        .color-option {
+            transition: border-color 0.3s ease, transform 0.2s ease;
+        }
+        .color-option.selected {
+            border-color: #0f66af;
+            transform: scale(1.2);
+        }
+        .gallery-img.active {
+            border: 3px solid #0f66af;
+        }
+        .tab-button {
+            position: relative;
+            padding-bottom: 0.5rem;
+            margin-right: 1.5rem;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .tab-button.active {
+            color: #0f66af;
+            font-weight: 600;
+            border-bottom: 2px solid #0f66af;
+        }
+        .tab-button:hover { color: #0f66af; }
+        .tab-content { display: none; }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .form-step { display: none; }
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c5c5c5;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        .brand-section { margin-bottom: 2rem; }
+        .brand-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f66af;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f2f9ff;
+        }
+        .variant-scroll-container {
+            display: flex;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            gap: 1rem;
+            scrollbar-width: thin;
+        }
+        .variant-card { min-width: 200px; flex-shrink: 0; }
+        .lightbox-gallery {
+            display: flex;
+            overflow-x: auto;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            scrollbar-width: thin;
+        }
+        .lightbox-img {
+            height: 80px;
+            width: auto;
+            object-fit: cover;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .lightbox-img:hover { transform: scale(1.05); }
+        .lightbox-img.active { border: 2px solid #0f66af; }
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+        }
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        .lightbox-img-full {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+        }
+        .lightbox-nav button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 0.25rem;
+            transition: background 0.2s;
+        }
+        .lightbox-nav button:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 font-montserrat text-sm">
+    <div class="container-fluid mx-auto px-0">
+        <header class="bg-primary-blue text-white py-2 shadow-sm relative">
+            <div class="flex items-center w-full max-w-7xl mx-auto px-4 md:px-8 xl:px-12">
+                <button class="text-2xl bg-transparent border-none text-white cursor-pointer" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="text-lg font-semibold ml-4">Lead Generation</h1>
+                <a href="exe-dashboard.html" class="ml-auto text-2xl bg-transparent border-none text-white cursor-pointer">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            </div>
+        </header>
+
+        <div class="max-w-7xl mx-auto mt-6 px-4 md:px-8 xl:px-12">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-primary-blue">Model Selection</span>
+                <span class="text-xs font-medium text-primary-blue">Model Details</span>
+                <span class="text-xs font-medium text-primary-blue">Lead Information</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="progressBar" class="progress-bar bg-primary-blue h-2 rounded-full" style="width: 33%"></div>
+            </div>
+        </div>
+
+        <section class="p-4 md:p-6 xl:p-10">
+            <div class="bg-white rounded-xl shadow-md overflow-hidden max-w-7xl mx-auto">
+                <div class="bg-primary-blue text-white p-4">
+                    <h5 class="text-lg font-semibold">New Lead Information</h5>
+                </div>
+                <div class="p-4 md:p-6">
+                    <div class="form-step active" id="step1" data-step="1">
+                        <h4 class="mb-6 text-primary-blue text-xl font-semibold">Select Vehicle</h4>
+                        <div class="bg-light-blue p-4 rounded-lg mb-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Vehicle Segment</label>
+                                    <select class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="industryType">
+                                        <option value="">All</option>
+                                        <option value="commercial">Motorcycles</option>
+                                        <option value="passenger">3 wheeler</option>
+                                        <option value="offroad">Chetak</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
+                                    <select class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="brandFilter">
+                                        <option value="">All</option>
+                                        <option value="pulsar">Pulsar</option>
+                                        <option value="dominar">Dominar</option>
+                                        <option value="avenger">Avenger</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Variant</label>
+                                    <select class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="variantFilter">
+                                        <option value="">All</option>
+                                        <option value="n125">N-125</option>
+                                        <option value="n150">N-150</option>
+                                        <option value="n250">N-250</option>
+                                        <option value="cruise">Cruise</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Fuel Type</label>
+                                    <select class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="fuelFilter">
+                                        <option value="">All</option>
+                                        <option value="petrol">Petrol</option>
+                                        <option value="diesel">Diesel</option>
+                                        <option value="electric">Electric</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex justify-end mt-4">
+                                <button type="button" class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 mr-2 text-sm hover:bg-gray-300 transition-colors" id="resetFilters">Reset</button>
+                                <button type="button" class="bg-primary-blue text-white rounded-lg px-4 py-2 text-sm hover:bg-hover-blue transition-colors" id="applyFilters">Apply Filters</button>
+                            </div>
+                        </div>
+                        <div id="brandModelGrid"></div>
+                        <div class="flex justify-end mt-8">
+                            <button type="button" class="bg-primary-blue text-white rounded-lg px-6 py-2.5 text-sm font-medium hover:bg-hover-blue transition-colors flex items-center" id="nextStep1">
+                                Next <i class="bi bi-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-step" id="step2" data-step="2">
+                        <button type="button" class="bg-gray-100 text-gray-700 rounded-lg px-4 py-2 mb-4 text-sm hover:bg-gray-200 transition-colors flex items-center" id="backToStep1">
+                            <i class="bi bi-arrow-left mr-2"></i> Back
+                        </button>
+                        <h4 class="mb-6 text-primary-blue text-xl font-semibold" id="modelDetailsTitle">Model Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-light-blue p-4 rounded-lg flex items-center justify-center">
+                                <img src="" class="w-full h-64 object-contain" id="mainModelImage" alt="Selected Model">
+                            </div>
+                            <div>
+                                <h5 class="text-lg font-medium mb-3">Gallery</h5>
+                                <div class="lightbox-gallery custom-scrollbar" id="modelGallery"></div>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <h5 class="text-lg font-medium mb-3">Available Colors</h5>
+                            <div class="flex flex-wrap gap-3" id="colorOptions"></div>
+                        </div>
+                        <div class="mb-6">
+                            <div class="flex border-b border-gray-200 mb-4">
+                                <button class="tab-button active" data-tab="features">Features</button>
+                                <button class="tab-button" data-tab="specs">Tech Specs</button>
+                            </div>
+                            <div class="tab-content active" id="features-content">
+                                <ul class="list-disc pl-5 space-y-2" id="featuresList"></ul>
+                            </div>
+                            <div class="tab-content" id="specs-content">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full">
+                                        <tbody id="specsTable" class="divide-y divide-gray-200"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end mt-8">
+                            <button type="button" class="bg-primary-blue text-white rounded-lg px-6 py-2.5 text-sm font-medium hover:bg-hover-blue transition-colors flex items-center" id="nextStep2">
+                                Next <i class="bi bi-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-step" id="step3" data-step="3">
+                        <button type="button" class="bg-gray-100 text-gray-700 rounded-lg px-4 py-2 mb-4 text-sm hover:bg-gray-200 transition-colors flex items-center" id="backToStep2">
+                            <i class="bi bi-arrow-left mr-2"></i> Back
+                        </button>
+                        <h4 class="mb-6 text-primary-blue text-xl font-semibold">Lead Information</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1 after:content-['*'] after:text-red-500">Customer Name</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="customerName" placeholder="Enter customer name" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1 after:content-['*'] after:text-red-500">Phone Number</label>
+                                    <input type="tel" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="phoneNumber" placeholder="Enter phone number" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1 after:content-['*'] after:text-red-500">Location</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="customerLocation" placeholder="Enter location" required>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Tentative Purchase Date</label>
+                                    <input type="date" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="purchaseDate">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                                    <input type="number" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="quantity" min="1" value="1">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1 after:content-['*'] after:text-red-500">Payment Mode</label>
+                                    <div class="flex flex-wrap gap-4 mt-2">
+                                        <label class="flex items-center">
+                                            <input type="radio" name="paymentMode" id="cash" value="cash" checked class="mr-2 text-primary-blue focus:ring-primary-blue">
+                                            <span class="text-sm">Cash</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="paymentMode" id="finance" value="finance" class="mr-2 text-primary-blue focus:ring-primary-blue">
+                                            <span class="text-sm">Finance</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">OEM</label>
+                                    <select class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="oem">
+                                        <option value="">Select OEM</option>
+                                        <option value="bajaj">Bajaj</option>
+                                        <option value="triumph">Triumph</option>
+                                        <option value="ktm">KTM</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Additional Notes</label>
+                            <textarea class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary-blue focus:border-transparent" id="additionalNotes" rows="3" placeholder="Enter any additional notes"></textarea>
+                        </div>
+                        <div class="flex flex-col md:flex-row justify-between gap-4 mt-8">
+                            <button type="button" class="bg-gray-100 text-gray-700 rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-gray-200 transition-colors" id="saveDraft">Save as Draft</button>
+                            <button type="button" class="bg-gray-100 text-gray-700 rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-gray-200 transition-colors" id="addAnother">Add Another Vehicle</button>
+                            <button type="button" class="bg-primary-blue text-white rounded-lg px-6 py-2.5 text-sm font-medium hover:bg-hover-blue transition-colors" id="submitLead">Submit Lead</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50" id="colorConfirmationModal">
+            <div class="bg-white rounded-xl max-w-md w-full mx-4 overflow-hidden">
+                <div class="bg-primary-blue text-white p-4">
+                    <h3 class="text-lg font-semibold">Confirm Color</h3>
+                </div>
+                <div class="p-5">
+                    <p>Please confirm the colour of your model: <span id="selectedColorName" class="font-semibold text-primary-blue"></span></p>
+                </div>
+                <div class="flex justify-end gap-3 p-4 border-t border-gray-200">
+                    <button type="button" class="bg-gray-100 text-gray-700 rounded-lg px-4 py-2 text-sm hover:bg-gray-200 transition-colors" id="cancelColor">Cancel</button>
+                    <button type="button" class="bg-primary-blue text-white rounded-lg px-4 py-2 text-sm hover:bg-hover-blue transition-colors" id="confirmColor">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lightbox-modal" id="lightboxModal">
+            <div class="lightbox-content">
+                <span class="lightbox-close" id="lightboxClose">&times;</span>
+                <img class="lightbox-img-full" id="lightboxImage" src="" alt="Full size image">
+                <div class="lightbox-nav">
+                    <button id="lightboxPrev"><i class="bi bi-chevron-left"></i></button>
+                    <button id="lightboxNext"><i class="bi bi-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample leadData for reference (aligned with draft.html)
+        const leadData = {
+            1: {
+                customerName: "Rahul Sharma",
+                customerMobileNumber: "9876543210",
+                customerAddress: "Mexico City",
+                vehicleModel: "PULSAR 150",
+                vehiclePrice: "4500.00",
+                totalPrice: "4500.00",
+                image: "assets/images/vehicles/1.webp",
+                brandName: "Pulsar",
+                assignedTo: "Dealer Mexico City - Mexico",
+                createdDate: "2025-09-01T10:27:00Z",
+                paymentMode: "finance"
+            },
+            2: {
+                customerName: "Priya Patel",
+                customerMobileNumber: "8765432109",
+                customerAddress: "Guadalajara",
+                vehicleModel: "DOMINAR NS-400",
+                vehiclePrice: "4800.00",
+                totalPrice: "4800.00",
+                image: "assets/images/vehicles/2.webp",
+                brandName: "Dominar",
+                assignedTo: "",
+                createdDate: "2025-09-01T07:27:00Z",
+                paymentMode: "cash"
+            },
+            3: {
+                customerName: "Amit Kumar",
+                customerMobileNumber: "9898989898",
+                customerAddress: "Monterrey",
+                vehicleModel: "ROUSER NS 200",
+                vehiclePrice: "4515.00",
+                totalPrice: "4515.00",
+                image: "assets/images/vehicles/3.webp",
+                brandName: "Pulsar",
+                assignedTo: "Dealer Monterrey - Mexico",
+                createdDate: "2025-08-31T12:27:00Z",
+                paymentMode: "finance"
+            },
+            4: {
+                customerName: "Sneha Verma",
+                customerMobileNumber: "7654321098",
+                customerAddress: "Puebla",
+                vehicleModel: "AVENGER 220 CRUISE",
+                vehiclePrice: "4700.00",
+                totalPrice: "4700.00",
+                image: "assets/images/vehicles/4.webp",
+                brandName: "Avenger",
+                assignedTo: "",
+                createdDate: "2025-08-30T12:27:00Z",
+                paymentMode: "cash"
+            }
+        };
+
+        // Models data
+        const modelsData = [
+            {
+                id: 1,
+                name: "Pulsar N125",
+                brand: "pulsar",
+                industryType: "passenger",
+                variant: "n125",
+                fuelType: "petrol",
+                price: "$964",
+                images: {
+                    "Red": "assets/images/vehicles/1.webp",
+                    "Black": "assets/images/vehicles/1.webp"
+                },
+                colors: ["#FF0000", "#000000"],
+                features: [
+                    "LED Headlamp",
+                    "Digital Speedometer",
+                    "Single-channel ABS",
+                    "Lightweight Frame"
+                ],
+                specs: {
+                    "Engine": "124.4cc, 4-stroke, air-cooled",
+                    "Power": "11.64 PS @ 8500 rpm",
+                    "Torque": "10.8 Nm @ 6500 rpm",
+                    "Transmission": "5-speed",
+                    "Fuel Capacity": "11.5 liters"
+                }
+            },
+            {
+                id: 2,
+                name: "Pulsar N150",
+                brand: "pulsar",
+                industryType: "passenger",
+                variant: "n150",
+                fuelType: "petrol",
+                price: "$1200",
+                images: {
+                    "Red": "assets/images/vehicles/1.webp",
+                    "Black": "assets/images/vehicles/1.webp",
+                    "Blue": "assets/images/vehicles/1.webp"
+                },
+                colors: ["#FF0000", "#000000", "#0000FF"],
+                features: [
+                    "LED Headlamp",
+                    "Digital Speedometer",
+                    "Single-channel ABS",
+                    "Sporty Design"
+                ],
+                specs: {
+                    "Engine": "149.5cc, 4-stroke, air-cooled",
+                    "Power": "14.5 PS @ 8500 rpm",
+                    "Torque": "13.5 Nm @ 6500 rpm",
+                    "Transmission": "5-speed",
+                    "Fuel Capacity": "12 liters"
+                }
+            },
+            {
+                id: 3,
+                name: "Pulsar N250",
+                brand: "pulsar",
+                industryType: "passenger",
+                variant: "n250",
+                fuelType: "petrol",
+                price: "$1720",
+                images: {
+                    "Red": "assets/images/vehicles/1.webp",
+                    "Black": "assets/images/vehicles/1.webp",
+                    "White": "assets/images/vehicles/1.webp",
+                    "Blue": "assets/images/vehicles/1.webp"
+                },
+                colors: ["#FF0000", "#000000", "#FFFFFF", "#0000FF"],
+                features: [
+                    "Dual-channel ABS",
+                    "LED Tail Lamp",
+                    "Digital Instrument Cluster",
+                    "Nitrox Mono Suspension"
+                ],
+                specs: {
+                    "Engine": "199.5cc, 4-stroke, liquid-cooled",
+                    "Power": "24.5 PS @ 9750 rpm",
+                    "Torque": "18.74 Nm @ 8000 rpm",
+                    "Transmission": "6-speed",
+                    "Fuel Capacity": "12 liters"
+                }
+            },
+            {
+                id: 4,
+                name: "Dominar 250",
+                brand: "dominar",
+                industryType: "passenger",
+                variant: "n250",
+                fuelType: "petrol",
+                price: "$2202",
+                images: {
+                    "Black": "assets/images/vehicles/2.webp",
+                    "Red": "assets/images/vehicles/2.webp",
+                    "White": "assets/images/vehicles/2.webp"
+                },
+                colors: ["#000000", "#FF0000", "#FFFFFF"],
+                features: [
+                    "Full LED Lighting",
+                    "Dual-channel ABS",
+                    "Twin Projector Headlamps",
+                    "Digital Instrument Cluster"
+                ],
+                specs: {
+                    "Engine": "248.77cc, 4-stroke, liquid-cooled",
+                    "Power": "26.5 PS @ 9250 rpm",
+                    "Torque": "23.5 Nm @ 7250 rpm",
+                    "Transmission": "6-speed",
+                    "Fuel Capacity": "13 liters"
+                }
+            },
+            {
+                id: 5,
+                name: "Dominar 400",
+                brand: "dominar",
+                industryType: "passenger",
+                variant: "n400",
+                fuelType: "petrol",
+                price: "$2800",
+                images: {
+                    "Black": "assets/images/vehicles/2.webp",
+                    "Red": "assets/images/vehicles/2.webp",
+                    "Blue": "assets/images/vehicles/2.webp"
+                },
+                colors: ["#000000", "#FF0000", "#0000FF"],
+                features: [
+                    "Full LED Lighting",
+                    "Dual-channel ABS",
+                    "Twin Projector Headlamps",
+                    "Digital Instrument Cluster",
+                    "Ride Modes"
+                ],
+                specs: {
+                    "Engine": "373.3cc, 4-stroke, liquid-cooled",
+                    "Power": "39.5 PS @ 8800 rpm",
+                    "Torque": "35 Nm @ 6500 rpm",
+                    "Transmission": "6-speed",
+                    "Fuel Capacity": "13 liters"
+                }
+            },
+            {
+                id: 6,
+                name: "Avenger 220 Cruise",
+                brand: "avenger",
+                industryType: "passenger",
+                variant: "cruise",
+                fuelType: "petrol",
+                price: "$1702",
+                images: {
+                    "Black": "assets/images/vehicles/4.webp",
+                    "Red": "assets/images/vehicles/4.webp",
+                    "Blue": "assets/images/vehicles/4.webp"
+                },
+                colors: ["#000000", "#FF0000", "#0000FF"],
+                features: [
+                    "Cruiser Stance",
+                    "Single-channel ABS",
+                    "Comfortable Seating",
+                    "Low Seat Height"
+                ],
+                specs: {
+                    "Engine": "220cc, 4-stroke, air-cooled",
+                    "Power": "19 PS @ 8500 rpm",
+                    "Torque": "17.55 Nm @ 7000 rpm",
+                    "Transmission": "5-speed",
+                    "Fuel Capacity": "13 liters"
+                }
+            }
+        ];
+
+        // State variables
+        let currentStep = 1;
+        let selectedModel = null;
+        let selectedColor = null;
+        let currentImageIndex = 0;
+        let leadId = null;
+
+        // Get query parameters
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                leadId: params.get('leadId')
+            };
+        }
+
+        // Initialize page
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = getQueryParams();
+            leadId = params.leadId;
+
+            if (leadId && leadData[leadId]) {
+                // Prefill form with existing lead data
+                const lead = leadData[leadId];
+                const model = modelsData.find(m => m.name.toUpperCase() === lead.vehicleModel);
+                if (model) {
+                    selectedModel = model;
+                    // Set filters to match model
+                    document.getElementById('brandFilter').value = model.brand;
+                    document.getElementById('variantFilter').value = model.variant;
+                    document.getElementById('industryType').value = model.industryType;
+                    document.getElementById('fuelFilter').value = model.fuelType;
+                    renderModels();
+                    // Simulate model selection
+                    const modelCard = document.querySelector(`[data-model-id="${model.id}"]`);
+                    if (modelCard) {
+                        modelCard.click();
+                    }
+                    // Prefill Step 3
+                    document.getElementById('customerName').value = lead.customerName;
+                    document.getElementById('phoneNumber').value = lead.customerMobileNumber;
+                    document.getElementById('customerLocation').value = lead.customerAddress;
+                    document.getElementById('paymentMode').value = lead.paymentMode;
+                    document.getElementById(lead.paymentMode).checked = true;
+                    document.getElementById('oem').value = lead.assignedTo ? 'bajaj' : '';
+                    // Find matching color (assume first available color if not specified)
+                    const colorKeys = Object.keys(model.images);
+                    selectedColor = colorKeys[0];
+                    // Update main image
+                    document.getElementById('mainModelImage').src = model.images[selectedColor];
+                    renderColorOptions();
+                    renderGallery();
+                    renderModelDetails();
+                }
+            } else {
+                renderModels();
+            }
+        });
+
+        // Render models by brand
+        function renderModels() {
+            const brandModelGrid = document.getElementById('brandModelGrid');
+            brandModelGrid.innerHTML = '';
+
+            const filters = {
+                industryType: document.getElementById('industryType').value,
+                brand: document.getElementById('brandFilter').value,
+                variant: document.getElementById('variantFilter').value,
+                fuelType: document.getElementById('fuelFilter').value
+            };
+
+            const filteredModels = modelsData.filter(model => {
+                return (!filters.industryType || model.industryType === filters.industryType) &&
+                    (!filters.brand || model.brand === filters.brand) &&
+                    (!filters.variant || model.variant === filters.variant) &&
+                    (!filters.fuelType || model.fuelType === filters.fuelType);
+            });
+
+            const groupedByBrand = filteredModels.reduce((acc, model) => {
+                if (!acc[model.brand]) {
+                    acc[model.brand] = [];
+                }
+                acc[model.brand].push(model);
+                return acc;
+            }, {});
+
+            Object.keys(groupedByBrand).forEach(brand => {
+                const brandSection = document.createElement('div');
+                brandSection.className = 'brand-section';
+                brandSection.innerHTML = `
+                    <h3 class="brand-header">${brand.charAt(0).toUpperCase() + brand.slice(1)}</h3>
+                    <div class="variant-scroll-container custom-scrollbar">
+                        ${groupedByBrand[brand].map(model => `
+                            <div class="variant-card model-card bg-white p-4 rounded-lg" data-model-id="${model.id}">
+                                <img src="${Object.values(model.images)[0]}" alt="${model.name}" class="w-full h-40 object-contain mb-3">
+                                <h5 class="text-base font-semibold">${model.name}</h5>
+                                <p class="text-sm text-gray-500">${model.price}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                brandModelGrid.appendChild(brandSection);
+            });
+
+            // Add click event to model cards
+            document.querySelectorAll('.model-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const modelId = card.getAttribute('data-model-id');
+                    selectedModel = modelsData.find(model => model.id == modelId);
+                    selectedColor = Object.keys(selectedModel.images)[0]; // Default to first color
+                    document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    document.getElementById('nextStep1').disabled = false;
+                });
+            });
+        }
+
+        // Render color options
+        function renderColorOptions() {
+            const colorOptions = document.getElementById('colorOptions');
+            colorOptions.innerHTML = '';
+            selectedModel.colors.forEach(color => {
+                const colorName = Object.keys(selectedModel.images).find(key => selectedModel.images[key] === selectedModel.images[color] || color === key);
+                const div = document.createElement('div');
+                div.className = `color-option w-8 h-8 rounded-full border-2 cursor-pointer ${color === selectedColor ? 'selected' : ''}`;
+                div.style.backgroundColor = color;
+                div.dataset.color = colorName;
+                colorOptions.appendChild(div);
+                div.addEventListener('click', () => {
+                    document.getElementById('selectedColorName').textContent = colorName;
+                    toggleModal('colorConfirmationModal', true);
+                    document.getElementById('confirmColor').onclick = () => {
+                        selectedColor = colorName;
+                        document.getElementById('mainModelImage').src = selectedModel.images[selectedColor];
+                        document.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected'));
+                        div.classList.add('selected');
+                        renderGallery();
+                        toggleModal('colorConfirmationModal', false);
+                    };
+                });
+            });
+        }
+
+        // Render gallery
+        function renderGallery() {
+            const gallery = document.getElementById('modelGallery');
+            gallery.innerHTML = '';
+            Object.values(selectedModel.images).forEach((imgSrc, index) => {
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.className = `lightbox-img ${imgSrc === selectedModel.images[selectedColor] ? 'active' : ''}`;
+                img.alt = `${selectedModel.name} image ${index + 1}`;
+                gallery.appendChild(img);
+                img.addEventListener('click', () => openLightbox(index));
+            });
+        }
+
+        // Render model details
+        function renderModelDetails() {
+            document.getElementById('modelDetailsTitle').textContent = `${selectedModel.name} Details`;
+            document.getElementById('mainModelImage').src = selectedModel.images[selectedColor];
+            document.getElementById('featuresList').innerHTML = selectedModel.features.map(feature => `<li>${feature}</li>`).join('');
+            document.getElementById('specsTable').innerHTML = Object.entries(selectedModel.specs).map(([key, value]) => `
+                <tr>
+                    <td class="py-2 text-sm font-medium text-gray-700">${key}</td>
+                    <td class="py-2 text-sm text-gray-500">${value}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Toggle modal
+        function toggleModal(modalId, show = true) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = show ? 'flex' : 'none';
+        }
+
+        // Open lightbox
+        function openLightbox(index) {
+            currentImageIndex = index;
+            const images = Object.values(selectedModel.images);
+            document.getElementById('lightboxImage').src = images[currentImageIndex];
+            toggleModal('lightboxModal', true);
+        }
+
+        // Save lead data
+        function saveLeadData(action) {
+            const customerName = document.getElementById('customerName').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const customerLocation = document.getElementById('customerLocation').value;
+            const purchaseDate = document.getElementById('purchaseDate').value;
+            const quantity = document.getElementById('quantity').value;
+            const paymentMode = document.querySelector('input[name="paymentMode"]:checked').value;
+            const oem = document.getElementById('oem').value;
+            const additionalNotes = document.getElementById('additionalNotes').value;
+
+            if (!customerName || !phoneNumber || !customerLocation || !paymentMode) {
+                alert('Please fill in all required fields.');
+                return false;
+            }
+
+            const lead = {
+                leadId: leadId || (Object.keys(leadData).length + 1).toString(),
+                customerName,
+                customerMobileNumber: phoneNumber,
+                customerAddress: customerLocation,
+                purchaseDate,
+                quantity,
+                paymentMode,
+                oem,
+                additionalNotes,
+                vehicleModel: selectedModel.name.toUpperCase(),
+                vehiclePrice: selectedModel.price.replace('$', ''),
+                totalPrice: selectedModel.price.replace('$', ''),
+                image: selectedModel.images[selectedColor],
+                brandName: selectedModel.brand.charAt(0).toUpperCase() + selectedModel.brand.slice(1),
+                assignedTo: oem ? `Dealer ${customerLocation} - Mexico` : '',
+                createdDate: leadId && leadData[leadId] ? leadData[leadId].createdDate : new Date().toISOString()
+            };
+
+            sessionStorage.setItem('updatedLead', JSON.stringify(lead));
+            if (action === 'submit') {
+                alert('Lead submitted successfully.');
+                window.location.href = 'draft.html';
+            } else if (action === 'draft') {
+                alert('Lead saved as draft.');
+                window.location.href = 'draft.html';
+            } else if (action === 'addAnother') {
+                alert('Lead saved. You can now add another vehicle.');
+                resetForm();
+            }
+            return true;
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('industryType').value = '';
+            document.getElementById('brandFilter').value = '';
+            document.getElementById('variantFilter').value = '';
+            document.getElementById('fuelFilter').value = '';
+            document.getElementById('customerName').value = '';
+            document.getElementById('phoneNumber').value = '';
+            document.getElementById('customerLocation').value = '';
+            document.getElementById('purchaseDate').value = '';
+            document.getElementById('quantity').value = '1';
+            document.getElementById('cash').checked = true;
+            document.getElementById('oem').value = '';
+            document.getElementById('additionalNotes').value = '';
+            selectedModel = null;
+            selectedColor = null;
+            leadId = null;
+            currentStep = 1;
+            updateProgressBar();
+            toggleStep(1);
+            renderModels();
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = `${(currentStep / 3) * 100}%`;
+        }
+
+        // Toggle form step
+        function toggleStep(step) {
+            currentStep = step;
+            document.querySelectorAll('.form-step').forEach(stepEl => stepEl.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            updateProgressBar();
+        }
+
+        // Event listeners
+        document.getElementById('applyFilters').addEventListener('click', renderModels);
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            document.getElementById('industryType').value = '';
+            document.getElementById('brandFilter').value = '';
+            document.getElementById('variantFilter').value = '';
+            document.getElementById('fuelFilter').value = '';
+            renderModels();
+        });
+
+        document.getElementById('nextStep1').addEventListener('click', () => {
+            if (selectedModel) {
+                toggleStep(2);
+                renderColorOptions();
+                renderGallery();
+                renderModelDetails();
+            } else {
+                alert('Please select a model.');
+            }
+        });
+
+        document.getElementById('nextStep2').addEventListener('click', () => {
+            if (selectedColor) {
+                toggleStep(3);
+            } else {
+                alert('Please select a color.');
+            }
+        });
+
+        document.getElementById('backToStep1').addEventListener('click', () => {
+            toggleStep(1);
+        });
+
+        document.getElementById('backToStep2').addEventListener('click', () => {
+            toggleStep(2);
+        });
+
+        document.getElementById('cancelColor').addEventListener('click', () => {
+            toggleModal('colorConfirmationModal', false);
+        });
+
+        document.getElementById('saveDraft').addEventListener('click', () => saveLeadData('draft'));
+        document.getElementById('submitLead').addEventListener('click', () => saveLeadData('submit'));
+        document.getElementById('addAnother').addEventListener('click', () => saveLeadData('addAnother'));
+
+        document.getElementById('lightboxClose').addEventListener('click', () => toggleModal('lightboxModal', false));
+        document.getElementById('lightboxPrev').addEventListener('click', () => {
+            const images = Object.values(selectedModel.images);
+            currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+            document.getElementById('lightboxImage').src = images[currentImageIndex];
+        });
+        document.getElementById('lightboxNext').addEventListener('click', () => {
+            const images = Object.values(selectedModel.images);
+            currentImageIndex = (currentImageIndex + 1) % images.length;
+            document.getElementById('lightboxImage').src = images[currentImageIndex];
+        });
+
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                button.classList.add('active');
+                document.getElementById(`${button.dataset.tab}-content`).classList.add('active');
+            });
+        });
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/service-worker.js")
+                .then(reg => console.log("Service Worker registered:", reg))
+                .catch(err => console.log("Service Worker failed:", err));
+        }
+    </script>
+</body>
+
+</html>

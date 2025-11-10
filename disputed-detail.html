@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="assets/images/favicon-32x32.png" type="image/png">
+    <title>Disputed Claim Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#0f66af',
+                        'light-blue': '#f2f9ff',
+                        'light-grey': '#ced4da',
+                        'hover-blue': '#084a8a',
+                        'highlight-yellow': '#ffd700',
+                        'secondary-grey': '#e5e7eb',
+                        'accent-green': '#10b981',
+                        'accent-red': '#ef4444',
+                        'text-dark': '#1f2937',
+                        'grey': '#9ca3af',
+                        'blue': '#3b82f6'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+            --highlight-yellow: #ffd700;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .logo-img {
+            width: 3rem;
+            height: 3rem;
+            object-fit: contain;
+        }
+
+        .download-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .download-link:hover {
+            color: var(--hover-blue);
+            text-decoration: underline;
+        }
+
+        .editable {
+            background-color: #fff3cd;
+        }
+
+        .red-highlight {
+            background-color: #fee2e2;
+            border: 1px solid #fecaca;
+        }
+
+        #google_translate_element select, #google_translate_element_mobile select {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        #google_translate_element select:focus, #google_translate_element_mobile select:focus {
+            outline: none;
+            background-color: var(--hover-blue);
+        }
+
+        .dark-mode #google_translate_element select, .dark-mode #google_translate_element_mobile select {
+            background-color: #2a2a3c;
+            border-color: #323248;
+            color: #e1e1e1;
+        }
+
+        .dark-mode #google_translate_element select:focus, .dark-mode #google_translate_element_mobile select:focus {
+            background-color: #323248;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-montserrat text-sm">
+    <div class="container-fluid mx-auto px-0">
+        <div class="container-animate mx-auto px-0">
+            <!-- Drawer Menu -->
+            <div class="fixed top-0 -left-64 w-64 h-full bg-white shadow-lg transition-all duration-300 z-[1000] pt-20" id="drawerMenu">
+                <img src="assets/images/logo/bajaj-logo.svg" alt="Bajaj Logo" class="absolute top-2.5 left-2.5 h-[50px]">
+                <button class="absolute top-2.5 right-2.5 text-2xl bg-transparent border-none text-red-600 cursor-pointer z-[1002]" id="drawerClose">
+                    <i class="bi bi-x"></i>
+                </button>
+                <ul class="list-none p-0 m-0">
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-house-door-fill mr-2.5"></i> Home</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-people-fill mr-2.5"></i> Leads</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-500 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-bar-chart-fill mr-2.5"></i> Reports</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-gear-fill mr-2.5"></i> Settings</a></li>
+                    <li class="p-2.5 px-5"><a href="#" class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i class="bi bi-box-arrow-right mr-2.5"></i> Logout</a></li>
+                </ul>
+            </div>
+
+            <!-- Header -->
+            <header class="bg-[var(--primary-blue)] text-white py-2 shadow-sm relative">
+                <div class="flex items-center w-full">
+                    <button class="text-2xl bg-transparent border-none text-white cursor-pointer absolute top-2.5 left-2.5 z-[1001]" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold absolute top-2.5 left-12" id="leadDetailTitle">Disputed Claim Details</h1>
+                    <a href="javascript:history.back()" class="ml-auto text-2xl bg-transparent border-none text-white cursor-pointer mr-2.5">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <div class="container mx-auto px-4 py-6">
+                <!-- Breadcrumb -->
+                <div class="mb-6">
+                    <nav class="flex" aria-label="Breadcrumb">
+                        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                            <li class="inline-flex items-center">
+                                <a href="exe-dashboard.html" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-primary-blue">
+                                    <i class="bi bi-house-door mr-2"></i> Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <div class="flex items-center">
+                                    <i class="bi bi-chevron-right text-gray-400"></i>
+                                    <a href="disputed.html" class="ml-1 text-sm font-medium text-gray-500 hover:text-primary-blue md:ml-2">Disputed Claims</a>
+                                </div>
+                            </li>
+                            <li aria-current="page">
+                                <div class="flex items-center">
+                                    <i class="bi bi-chevron-right text-gray-400"></i>
+                                    <span class="ml-1 text-sm font-medium text-gray-700 md:ml-2">Disputed Claim Details</span>
+                                </div>
+                            </li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <!-- Claim Details Card -->
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <div class="bg-primary-blue text-white px-6 py-4 flex justify-between items-center">
+                        <h5 class="text-lg font-semibold" id="leadDetailTitleCard">Disputed Claim Details</h5>
+                        <button class="bg-white text-primary-blue px-3 py-1 rounded-md text-sm hover:bg-gray-100" id="editLeadBtn" data-mode="view">Edit</button>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <h6 class="text-sm text-gray-500 mb-2"><i class="bi bi-info-circle mr-1"></i> Claim Status</h6>
+                            <span id="claimStatus" class="inline-block px-2 py-1 text-xs font-semibold rounded-full"></span>
+                        </div>
+                        <form id="leadForm" class="grid grid-cols-1 gap-4">
+                            <input type="hidden" id="selectedLeadId">
+                            <div>
+                                <h6 class="text-base font-medium text-primary-blue mb-2">Customer Details</h6>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Customer Name</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="customerName" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Mobile Number</label>
+                                    <input type="tel" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="customerMobileNumber">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Address</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="customerAddress" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Purchased from</label>
+                                    <select class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="assignedTo">
+                                        <option value="" selected>Select</option>
+                                        <option value="Dealer Mexico City - Mexico">Dealer Mexico City - Mexico</option>
+                                        <option value="Dealer Guadalajara - Mexico">Dealer Guadalajara - Mexico</option>
+                                        <option value="Dealer Monterrey - Mexico">Dealer Monterrey - Mexico</option>
+                                        <option value="Dealer Puebla - Mexico">Dealer Puebla - Mexico</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Invoice Number</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="invoiceNumber" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Invoice Copy</label>
+                                    <div>
+                                        <a id="invoiceCopy" class="download-link" href="#" download><i class="bi bi-download mr-1"></i>Download Invoice</a>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-red-600">Reason for Dispute</label>
+                                    <input type="text" class="w-full border border-red-300 rounded-md p-2 text-sm red-highlight" id="reasonForDispute" placeholder="Enter reason for dispute">
+                                </div>
+                                <h6 class="text-base font-medium text-primary-blue mb-2">Vehicle Details</h6>
+                                <div class="mb-3">
+                                    <img src="assets/images/vehicles/1.webp" alt="Vehicle" class="max-w-[200px] h-auto mb-3" id="vehicleImage">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Brand Name</label>
+                                    <select class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="brandName">
+                                        <option value="" selected disabled>Select brand</option>
+                                        <option value="Pulsar">Pulsar</option>
+                                        <option value="Dominar">Dominar</option>
+                                        <option value="Avenger">Avenger</option>
+                                        <option value="Boxer">Boxer</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Vehicle Model</label>
+                                    <select class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="vehicleModel">
+                                        <option value="" selected disabled>Select model</option>
+                                        <option value="PULSAR 150">PULSAR 150</option>
+                                        <option value="DOMINAR NS-400">DOMINAR NS-400</option>
+                                        <option value="ROUSER NS 200">ROUSER NS 200</option>
+                                        <option value="AVENGER 220 CRUISE">AVENGER 220 CRUISE</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Payment Mode</label>
+                                    <select class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="paymentMode">
+                                        <option value="" selected disabled>Select payment mode</option>
+                                        <option value="finance">Finance</option>
+                                        <option value="cash">Cash</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Vehicle Price</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="vehiclePrice" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-gray-700">Total</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-gray-100" id="totalPrice" readonly>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,es',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,es',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element_mobile');
+        }
+
+        const leadData = {
+            '-LD001': {
+                customerName: "Rahul Sharma",
+                customerMobileNumber: "9876543210",
+                customerAddress: "Mexico City",
+                vehicleModel: "PULSAR 150",
+                vehiclePrice: "4500.00",
+                totalPrice: "4500.00",
+                image: "assets/images/vehicles/1.webp",
+                brandName: "Pulsar",
+                assignedTo: "Dealer Mexico City - Mexico",
+                createdDate: "2025-09-01T10:27:00Z",
+                paymentMode: "finance",
+                status: "Successful",
+                invoiceNumber: "INV-001",
+                invoiceCopy: "assets/invoices/invoice-LD001.pdf"
+            },
+            '-LD002': {
+                customerName: "Priya Patel",
+                customerMobileNumber: "8765432109",
+                customerAddress: "Guadalajara",
+                vehicleModel: "DOMINAR NS-400",
+                vehiclePrice: "4800.00",
+                totalPrice: "4800.00",
+                image: "assets/images/vehicles/2.webp",
+                brandName: "Dominar",
+                assignedTo: "",
+                createdDate: "2025-09-01T07:27:00Z",
+                paymentMode: "cash",
+                status: "Disputed",
+                invoiceNumber: "INV-002",
+                invoiceCopy: "assets/invoices/invoice-LD002.pdf",
+                reasonForDispute: "Amount discrepancy in invoice"
+            },
+            '-LD003': {
+                customerName: "Amit Kumar",
+                customerMobileNumber: "9898989898",
+                customerAddress: "Monterrey",
+                vehicleModel: "ROUSER NS 200",
+                vehiclePrice: "4515.00",
+                totalPrice: "4515.00",
+                image: "assets/images/vehicles/3.webp",
+                brandName: "Pulsar",
+                assignedTo: "Dealer Monterrey - Mexico",
+                createdDate: "2025-08-31T12:27:00Z",
+                paymentMode: "finance",
+                status: "Rejected",
+                invoiceNumber: "INV-003",
+                invoiceCopy: "assets/invoices/invoice-LD003.pdf",
+                reasonForRejection: "Invalid documentation provided"
+            },
+            '-LD004': {
+                customerName: "Sneha Verma",
+                customerMobileNumber: "7654321098",
+                customerAddress: "Puebla",
+                vehicleModel: "AVENGER 220 CRUISE",
+                vehiclePrice: "4700.00",
+                totalPrice: "4700.00",
+                image: "assets/images/vehicles/4.webp",
+                brandName: "Avenger",
+                assignedTo: "",
+                createdDate: "2025-08-30T12:27:00Z",
+                paymentMode: "cash",
+                status: "Successful",
+                invoiceNumber: "INV-004",
+                invoiceCopy: "assets/invoices/invoice-LD004.pdf"
+            }
+        };
+
+        // Get leadId from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const leadId = urlParams.get('leadId');
+        const data = leadData[leadId];
+
+        // Populate form fields
+        if (data) {
+            document.getElementById('selectedLeadId').value = leadId;
+            document.getElementById('leadDetailTitle').textContent = `Disputed Claim Details: ${data.customerName}`;
+            document.getElementById('leadDetailTitleCard').textContent = `Disputed Claim Details: ${data.customerName}`;
+            document.getElementById('customerName').value = data.customerName;
+            document.getElementById('customerMobileNumber').value = data.customerMobileNumber;
+            document.getElementById('customerAddress').value = data.customerAddress;
+            document.getElementById('vehicleModel').value = data.vehicleModel;
+            document.getElementById('paymentMode').value = data.paymentMode;
+            document.getElementById('vehiclePrice').value = data.vehiclePrice;
+            document.getElementById('totalPrice').value = data.totalPrice;
+            document.getElementById('vehicleImage').src = data.image;
+            document.getElementById('brandName').value = data.brandName || '';
+            document.getElementById('assignedTo').value = data.assignedTo || '';
+            document.getElementById('invoiceNumber').value = data.invoiceNumber || '';
+            document.getElementById('invoiceCopy').href = data.invoiceCopy || '#';
+            document.getElementById('invoiceCopy').textContent = data.invoiceCopy ? `Download Invoice (${data.invoiceNumber})` : 'No Invoice Available';
+            document.getElementById('reasonForDispute').value = data.reasonForDispute || '';
+            document.getElementById('claimStatus').textContent = data.status;
+            document.getElementById('claimStatus').className = `inline-block px-2 py-1 text-xs font-semibold rounded-full ${data.status === 'Successful' ? 'bg-green-100 text-green-800' : data.status === 'Disputed' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`;
+        } else {
+            document.getElementById('leadDetailTitle').textContent = 'Disputed Claim Details: Not Found';
+            document.getElementById('leadDetailTitleCard').textContent = 'Disputed Claim Details: Not Found';
+            document.getElementById('leadForm').innerHTML = '<p class="text-red-600">Lead not found.</p>';
+        }
+
+        // Drawer menu toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.toggle('-left-64');
+            drawer.classList.toggle('left-0');
+        });
+
+        document.getElementById('drawerClose').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.add('-left-64');
+            drawer.classList.remove('left-0');
+        });
+
+        // Edit/Save button
+        document.getElementById('editLeadBtn').addEventListener('click', function () {
+            const mode = this.dataset.mode;
+            if (mode === 'view') {
+                this.dataset.mode = 'edit';
+                this.textContent = 'Save';
+                document.querySelectorAll('#leadForm input:not([readonly]), #leadForm select').forEach(input => {
+                    input.disabled = false;
+                    input.classList.remove('bg-gray-100');
+                    input.classList.add('editable', 'bg-yellow-100');
+                });
+                document.getElementById('customerMobileNumber').focus();
+            } else {
+                const leadId = document.getElementById('selectedLeadId').value;
+                leadData[leadId].customerMobileNumber = document.getElementById('customerMobileNumber').value;
+                leadData[leadId].vehicleModel = document.getElementById('vehicleModel').value;
+                leadData[leadId].brandName = document.getElementById('brandName').value;
+                leadData[leadId].assignedTo = document.getElementById('assignedTo').value;
+                leadData[leadId].paymentMode = document.getElementById('paymentMode').value;
+                leadData[leadId].reasonForDispute = document.getElementById('reasonForDispute').value;
+                this.dataset.mode = 'view';
+                this.textContent = 'Edit';
+                document.querySelectorAll('#leadForm input:not([readonly]), #leadForm select').forEach(input => {
+                    input.disabled = true;
+                    input.classList.remove('editable', 'bg-yellow-100');
+                    input.classList.add('bg-gray-100');
+                });
+                alert('Claim information updated successfully.');
+            }
+        });
+
+        // Dark mode toggle and image error handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const darkModeToggle = document.querySelector('.dark-mode-icon');
+            if (darkModeToggle) {
+                darkModeToggle.addEventListener('click', function() {
+                    document.body.classList.toggle('dark-mode');
+                });
+            }
+
+            document.querySelectorAll('.logo-img').forEach(img => {
+                img.onerror = () => {
+                    img.alt = 'Bajaj Logo (Failed to Load)';
+                    img.style.border = '1px solid var(--light-grey)';
+                    img.style.backgroundColor = '#f1f5f9';
+                };
+            });
+        });
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+                .then(reg => console.log("Service Worker registered:", reg))
+                .catch(err => console.log("Service Worker failed:", err));
+        }
+    </script>
+</body>
+</html>

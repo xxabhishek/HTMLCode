@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributor Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+            --highlight-yellow: #ffd700;
+            --secondary-grey: #e5e7eb;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-dark: #1f2937;
+            --grey: #9ca3af;
+            --blue: #3b82f6;
+            --light-blue: #cae4fe;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f9fafb;
+            color: var(--text-dark);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .lead-card {
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .stat-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .payouts-table th:hover {
+            background-color: #172554;
+        }
+
+        .payouts-table tr:hover {
+            background-color: #f3f4f6;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            box-shadow: 0 0 0 0.2rem rgba(30, 58, 138, 0.25);
+        }
+
+        .chart-container {
+            height: 300px; /* Adjusted height to fit within card */
+            position: relative;
+        }
+
+        .badge {
+            padding: 0.25em 0.4em;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .container-fluid {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+
+            header {
+                padding: 1rem 0 !important; /* Removed side margins */
+            }
+
+            section {
+                padding: 1.5rem 2rem !important;
+            }
+
+            .stat-card {
+                padding: 1.5rem;
+            }
+
+            .modal-dialog {
+                max-width: 600px;
+            }
+
+            .chart-container {
+                height: 350px; /* Slightly larger for medium screens */
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .container-fluid {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+
+            section {
+                padding: 2rem 3rem !important;
+            }
+
+            .chart-container {
+                height: 400px; /* Adjusted for large screens */
+                max-width: 100%; /* Ensure chart fits within container */
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-sm">
+    <div class="container-animate mx-auto px-0" x-data="{ open: false }">
+        <!-- Header -->
+        <header class="bg-[var(--primary-blue)] text-white py-2 shadow-sm relative">
+            <div class="flex items-center px-4 md:px-6">
+                <img src="assets/images/logo/bajaj-icon.svg" alt="Bajaj Logo" class="h-12">
+                <div class="ml-auto flex items-center gap-4">
+                    <div class="text-sm text-white">
+                        This Month Sales: $120,000 &nbsp;|&nbsp; Last Month Sales: $110,000
+                    </div>
+                    <div class="relative">
+                        <button @click="open = !open" class="flex items-center justify-center w-10 h-10 rounded-full bg-white bg-opacity-20 hover:bg-opacity-30 transition-all">
+                            <i class="bi bi-person-circle text-xl"></i>
+                        </button>
+                        <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200 hidden" x-transition:enter="transition ease-out duration-100" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                            <div class="border-t border-gray-200 my-1"></div>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="p-2 md:p-6 xl:p-10">
+            <div class="bg-white p-4 rounded-lg shadow-sm">
+                <h5 class="mb-3 text-[var(--primary-blue)] text-lg">Leads</h5>
+                <div class="grid grid-cols-3 xl:grid-cols-3 gap-3">
+                    <a href="assigned-leads.html" class="no-underline">
+                        <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                            <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-hourglass-split text-orange-500 text-base"></i> Open</h6>
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-[var(--primary-blue)] text-xl mb-0">15</h3>
+                                <span class="badge bg-[var(--primary-blue)] text-white rounded-full">+2 today</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="successful-dist.html" class="no-underline">
+                        <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                            <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-emoji-smile text-green-500 text-base"></i> Successful</h6>
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-[var(--primary-blue)] text-xl mb-0">18</h3>
+                                <span class="badge bg-green-500 text-white rounded-full">+2 today</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="closed-dist.html" class="no-underline">
+                        <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                            <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-emoji-frown text-red-500 text-base"></i> Unrealized</h6>
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-[var(--primary-blue)] text-xl mb-0">42</h3>
+                                <span class="badge bg-gray-500 text-white rounded-full">+1 today</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Claims Section -->
+        <section class="p-2 md:p-6 xl:p-10">
+            <div class="bg-white p-4 rounded-lg shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <h5 class="text-[var(--primary-blue)] text-lg">Claim | Amount</h5>
+                </div>
+                <div class="grid grid-cols-2 xl:grid-cols-5 gap-3">
+                    <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-clipboard-data text-green-500 text-base"></i> Total Claims</h6>
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-[var(--primary-blue)] text-xl mb-0">32</h3>
+                            <span class="badge bg-gray-200 text-gray-800 rounded-full">+5</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-plus-circle text-orange-500 text-base"></i> New Claims</h6>
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-[var(--primary-blue)] text-xl mb-0">10</h3>
+                            <span class="badge bg-yellow-400 text-black rounded-full">+2</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-check-circle text-green-500 text-base"></i> Successful Claims</h6>
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-[var(--primary-blue)] text-xl mb-0">15</h3>
+                            <span class="badge bg-green-500 text-white rounded-full">+3</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-exclamation-triangle text-orange-500 text-base"></i> Disputed Claims</h6>
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-[var(--primary-blue)] text-xl mb-0">5</h3>
+                            <span class="badge bg-orange-200 text-orange-800 rounded-full">+1</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f2f9ff] rounded-lg p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        <h6 class="text-gray-500 text-xs mb-2"><i class="bi bi-x-circle text-red-500 text-base"></i> Rejected Claims</h6>
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-[var(--primary-blue)] text-xl mb-0">2</h3>
+                            <span class="badge bg-red-200 text-red-800 rounded-full">+0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="p-2 md:p-6 xl:p-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="chart-container bg-white rounded-lg shadow-sm p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h5 class="text-[var(--primary-blue)] text-lg font-semibold mb-0">Lead Distribution by Type</h5>
+                        <select id="timeRange" class="border border-gray-300 rounded-lg text-sm p-1 w-32">
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="3months">3 Months</option>
+                            <option value="6months">6 Months</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    <canvas id="salesChart"></canvas>
+                </div>
+                <div class="chart-container bg-white rounded-lg shadow-sm p-4">
+                    <h5 class="text-[var(--primary-blue)] text-lg font-semibold mb-2">Dealer Wise Sales</h5>
+                    <canvas id="dealerSalesChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payouts Section -->
+        <section class="p-2 md:p-6 xl:p-10">
+            <div class="bg-white p-4 rounded-lg shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <h5 class="text-[var(--primary-blue)] text-lg font-semibold mb-0">Payouts</h5>
+                    <a href="payout.html" class="text-[var(--primary-blue)] text-sm">View All</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="payouts-table w-full bg-white rounded-lg">
+                        <thead>
+                            <tr>
+                                <th class="bg-[var(--primary-blue)] text-white p-3 text-left cursor-pointer" onclick="sortTable(0)">
+                                    <div class="flex items-center"><i class="bi bi-person-fill"></i> Executive</div>
+                                </th>
+                                <th class="bg-[var(--primary-blue)] text-white p-3 text-left cursor-pointer" onclick="sortTable(1, true)">
+                                    <div class="flex items-center"><i class="bi bi-list-check"></i> Total Leads</div>
+                                </th>
+                                <th class="bg-[var(--primary-blue)] text-white p-3 text-left cursor-pointer" onclick="sortTable(2, true)">
+                                    <div class="flex items-center"><i class="bi bi-check-circle-fill"></i> Vehicle Sales</div>
+                                </th>
+                                <th class="bg-[var(--primary-blue)] text-white p-3 text-left cursor-pointer" onclick="sortTable(3, true)">
+                                    <div class="flex items-center"><i class="bi bi-cash-stack"></i> Claim Amount</div>
+                                </th>
+                                <th class="bg-[var(--primary-blue)] text-white p-3 text-left cursor-pointer" onclick="sortTable(4, true)">
+                                    <div class="flex items-center"><i class="bi bi-wallet2"></i> Paid Amount</div>
+                                </th>
+                                <th class="bg-[var(--primary-blue)] text-white p-3 text-left cursor-pointer" onclick="sortTable(5, true)">
+                                    <div class="flex items-center"><i class="bi bi-cash-coin"></i> Balance Amount</div>
+                                </th>
+                                <th class="bg-[var(--primary-blue)] text-white p-3 text-left">
+                                    <div class="flex items-center"><i class="bi bi-currency-dollar"></i> Pay</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">John Doe</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">18</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]"><span class="bg-green-200 text-green-800 text-xs px-2 py-1 rounded-full">18</span></td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$24,500</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$18,500</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$6,000</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">
+                                    <button class="bg-[var(--primary-blue)] text-white text-sm px-3 py-1 rounded hover:bg-[#172554] hover:scale-105 transition-all duration-200" onclick="navigateToPayDetails('John Doe', '$6,000')">
+                                        <i class="bi bi-currency-dollar"></i> Pay
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">Jane Smith</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">12</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]"><span class="bg-green-200 text-green-800 text-xs px-2 py-1 rounded-full">15</span></td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$18,200</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$15,200</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$3,000</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">
+                                    <button class="bg-[var(--primary-blue)] text-white text-sm px-3 py-1 rounded hover:bg-[#172554] hover:scale-105 transition-all duration-200" onclick="navigateToPayDetails('Jane Smith', '$3,000')">
+                                        <i class="bi bi-currency-dollar"></i> Pay
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">Mike Johnson</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">25</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]"><span class="bg-green-200 text-green-800 text-xs px-2 py-1 rounded-full">25</span></td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$32,800</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$25,800</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$7,000</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">
+                                    <button class="bg-[var(--primary-blue)] text-white text-sm px-3 py-1 rounded hover:bg-[#172554] hover:scale-105 transition-all duration-200" onclick="navigateToPayDetails('Mike Johnson', '$7,000')">
+                                        <i class="bi bi-currency-dollar"></i> Pay
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">Sarah Williams</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">9</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]"><span class="bg-green-200 text-green-800 text-xs px-2 py-1 rounded-full">10</span></td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$15,500</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$10,500</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">$5,000</td>
+                                <td class="p-3 border-b border-[var(--secondary-grey)]">
+                                    <button class="bg-[var(--primary-blue)] text-white text-sm px-3 py-1 rounded hover:bg-[#172554] hover:scale-105 transition-all duration-200" onclick="navigateToPayDetails('Sarah Williams', '$5,000')">
+                                        <i class="bi bi-currency-dollar"></i> Pay
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3">Robert Brown</td>
+                                <td class="p-3">20</td>
+                                <td class="p-3"><span class="bg-green-200 text-green-800 text-xs px-2 py-1 rounded-full">20</span></td>
+                                <td class="p-3">$28,750</td>
+                                <td class="p-3">$20,750</td>
+                                <td class="p-3">$8,000</td>
+                                <td class="p-3">
+                                    <button class="bg-[var(--primary-blue)] text-white text-sm px-3 py-1 rounded hover:bg-[#172554] hover:scale-105 transition-all duration-200" onclick="navigateToPayDetails('Robert Brown', '$8,000')">
+                                        <i class="bi bi-currency-dollar"></i> Pay
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Leads Section -->
+        <section class="p-2 md:p-6 xl:p-10">
+            <div class="bg-white p-4 rounded-lg shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <h5 class="text-[var(--primary-blue)] text-lg mb-0">Recent Leads</h5>
+                    <a href="assigned-leads.html" class="text-[var(--primary-blue)] no-underline">View All</a>
+                </div>
+                <div class="grid grid-cols-1 gap-3">
+                    <div class="lead-card bg-white p-4 rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        <div class="flex justify-between">
+                            <div>
+                                <h6 class="text-sm mb-1">Rahul Sharma</h6>
+                                <p class="text-gray-500 text-xs mb-1">Interested in Pulsar 200</p>
+                                <p class="text-gray-500 text-xs mb-0" data-created="2025-09-02">2 hours ago</p>
+                            </div>
+                            <span class="badge bg-yellow-400 text-gray-800">Open</span>
+                        </div>
+                    </div>
+                    <div class="lead-card bg-white p-4 rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        <div class="flex justify-between">
+                            <div>
+                                <h6 class="text-sm mb-1">Priya Patel</h6>
+                                <p class="text-gray-500 text-xs mb-1">Interested in Dominar 250</p>
+                                <p class="text-gray-500 text-xs mb-0" data-created="2025-09-02">5 hours ago</p>
+                            </div>
+                            <span class="badge bg-yellow-400 text-gray-800">Open</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer>  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <script>
+        // Table sorting functionality
+        function sortTable(columnIndex, isNumeric = false) {
+            const table = document.querySelector('.payouts-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th');
+            const currentHeader = headers[columnIndex];
+
+            headers.forEach(header => {
+                const icon = header.querySelector('i:last-child');
+                if (icon) icon.className = 'bi bi-arrow-down-up sort-icon';
+            });
+
+            const isAscending = !currentHeader.classList.contains('asc');
+            currentHeader.classList.toggle('asc', isAscending);
+            currentHeader.classList.toggle('desc', !isAscending);
+
+            const icon = currentHeader.querySelector('i:last-child');
+            if (icon) icon.className = isAscending ? 'bi bi-arrow-up sort-icon' : 'bi bi-arrow-down sort-icon';
+
+            rows.sort((a, b) => {
+                const aValue = a.cells[columnIndex].textContent.trim();
+                const bValue = b.cells[columnIndex].textContent.trim();
+
+                if (isNumeric) {
+                    const numA = parseFloat(aValue.replace(/[^0-9.-]+/g, ''));
+                    const numB = parseFloat(bValue.replace(/[^0-9.-]+/g, ''));
+                    return isAscending ? numA - numB : numB - numA;
+                } else {
+                    return isAscending ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+                }
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Navigate to Pay Details page
+        function navigateToPayDetails(executive, balance) {
+            window.location.href = `pay-details.html?executive=${encodeURIComponent(executive)}&balance=${encodeURIComponent(balance)}`;
+        }
+
+        // Sales Chart
+        let salesChart;
+        const ctxSales = document.getElementById('salesChart').getContext('2d');
+        const blue = '#3b82f6';
+        const accentGreen = '#10b981';
+        const grey = '#9ca3af';
+
+        function updateSalesChart(timeRange) {
+            if (salesChart) salesChart.destroy();
+
+            const today = new Date();
+            today.setHours(12, 39, 0, 0); // Set to 12:39 PM IST, September 03, 2025
+            const labels = [];
+            const totalData = [];
+            const successfulData = [];
+            const unluckyData = [];
+
+            const getRandomSales = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+            if (timeRange === 'weekly') {
+                const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                days.forEach(day => {
+                    labels.push(day);
+                    const success = getRandomSales(1000, 5000);
+                    const unlucky = getRandomSales(500, 3000);
+                    successfulData.push(success);
+                    unluckyData.push(unlucky);
+                    totalData.push(success + unlucky);
+                });
+            } else if (timeRange === 'monthly') {
+                for (let i = 1; i <= 4; i++) {
+                    labels.push(`Week ${i}`);
+                    const success = getRandomSales(5000, 15000);
+                    const unlucky = getRandomSales(3000, 10000);
+                    successfulData.push(success);
+                    unluckyData.push(unlucky);
+                    totalData.push(success + unlucky);
+                }
+            } else if (timeRange === '3months') {
+                for (let i = 0; i < 3; i++) {
+                    const month = new Date(today.getFullYear(), today.getMonth() - i, 1).toLocaleString('default', { month: 'short' });
+                    labels.push(month);
+                    const success = getRandomSales(20000, 40000);
+                    const unlucky = getRandomSales(15000, 30000);
+                    successfulData.push(success);
+                    unluckyData.push(unlucky);
+                    totalData.push(success + unlucky);
+                }
+            } else if (timeRange === '6months') {
+                for (let i = 0; i < 6; i++) {
+                    const month = new Date(today.getFullYear(), today.getMonth() - i, 1).toLocaleString('default', { month: 'short' });
+                    labels.push(month);
+                    const success = getRandomSales(20000, 40000);
+                    const unlucky = getRandomSales(15000, 30000);
+                    successfulData.push(success);
+                    unluckyData.push(unlucky);
+                    totalData.push(success + unlucky);
+                }
+            } else if (timeRange === 'yearly') {
+                for (let i = 0; i < 12; i++) {
+                    const month = new Date(today.getFullYear(), i, 1).toLocaleString('default', { month: 'short' });
+                    labels.push(month);
+                    const success = getRandomSales(30000, 60000);
+                    const unlucky = getRandomSales(20000, 45000);
+                    successfulData.push(success);
+                    unluckyData.push(unlucky);
+                    totalData.push(success + unlucky);
+                }
+            }
+
+            salesChart = new Chart(ctxSales, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total Leads',
+                            data: totalData,
+                            backgroundColor: blue,
+                            borderColor: '#ffffff',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Successful Leads',
+                            data: successfulData,
+                            backgroundColor: accentGreen,
+                            borderColor: '#ffffff',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Unrealized Leads',
+                            data: unluckyData,
+                            backgroundColor: grey,
+                            borderColor: '#ffffff',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    aspectRatio: 1.5,
+                    plugins: {
+                        legend: { position: 'top' },
+                        title: { display: true, text: `${timeRange.charAt(0).toUpperCase() + timeRange.slice(1)} Lead Distribution by Type` }
+                    },
+                    scales: {
+                        x: { stacked: false },
+                        y: { beginAtZero: true, ticks: { callback: value => value } }
+                    }
+                }
+            });
+        }
+
+        // Dealer Sales Chart
+        const ctxDealer = document.getElementById('dealerSalesChart').getContext('2d');
+        const dealerChart = new Chart(ctxDealer, {
+            type: 'doughnut',
+            data: {
+                labels: ['John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Williams', 'Robert Brown'],
+                datasets: [{
+                    data: [24500, 18200, 32800, 15500, 28750],
+                    backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444'],
+                    borderColor: '#ffffff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' },
+                    title: { display: true, text: 'Dealer Wise Sales' }
+                }
+            }
+        });
+
+        // Initialize charts
+        document.getElementById('timeRange').addEventListener('change', (e) => updateSalesChart(e.target.value));
+        updateSalesChart('weekly');
+
+        // Set current date and time
+        const currentDateTime = new Date().toLocaleString('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour12: true,
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+      if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+</body>
+</html>

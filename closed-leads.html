@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unrealized Leads</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+            --highlight-yellow: #ffd700;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .container-animate {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .lead-card {
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .btn-primary-blue {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: white;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-primary-blue:hover {
+            background-color: #084a8a;
+            border-color: #084a8a;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-sm">
+    <!-- Main Container -->
+    <div class="container-fluid mx-auto px-0">
+        <div class="container-animate mx-auto px-0">
+            <!-- Drawer Menu -->
+            <div class="fixed top-0 -left-64 w-64 h-full bg-white shadow-lg transition-all duration-300 z-[1000] pt-20"
+                id="drawerMenu">
+                <img src="assets/images/logo/bajaj-logo.svg" alt="Bajaj Logo"
+                    class="absolute top-2.5 left-2.5 h-[50px]">
+                <button
+                    class="absolute top-2.5 right-2.5 text-2xl bg-transparent border-none text-red-600 cursor-pointer z-[1002]"
+                    id="drawerClose">
+                    <i class="bi bi-x"></i>
+                </button>
+                <ul class="list-none p-0 m-0">
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-house-door-fill mr-2.5"></i> Home</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-people-fill mr-2.5"></i> Leads</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-500 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-bar-chart-fill mr-2.5"></i> Reports</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-gear-fill mr-2.5"></i> Settings</a></li>
+                    <li class="p-2.5 px-5"><a href="#"
+                            class="flex items-center text-gray-800 no-underline hover:text-[var(--primary-blue)]"><i
+                                class="bi bi-box-arrow-right mr-2.5"></i> Logout</a></li>
+                </ul>
+            </div>
+
+            <!-- Header -->
+            <header class="bg-[var(--primary-blue)] text-white py-2 shadow-sm relative">
+                <div class="flex items-center w-full">
+                    <button
+                        class="text-2xl bg-transparent border-none text-white cursor-pointer absolute top-2.5 left-2.5 z-[1001]"
+                        id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold absolute top-2.5 left-12">Unrealized Leads (42)</h1>
+                    <a href="exe-dashboard.html"
+                        class="ml-auto text-2xl bg-transparent border-none text-white cursor-pointer mr-2.5">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Unrealized Leads Section -->
+            <section class="p-4">
+                <div class="container mx-auto px-4 py-6 max-w-7xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-2">
+                            <label for="sortLeads" class="text-xs font-medium text-gray-400">Sort Leads by Age:</label>
+                            <select id="sortLeads" class="border border-gray-300 rounded px-2 py-1 text-xs bg-white">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                            </select>
+                            <button id="applySortBtn"
+                                class="bg-[var(--primary-blue)] hover:bg-[#084a8a] text-white text-xs px-3 py-1 rounded transition-transform duration-200">Apply</button>
+                        </div>
+                    </div>
+
+                    <!-- Lead Cards -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <div
+                            class="lead-card bg-white p-4 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h6 class="text-base font-semibold mb-1">Suresh Kumar</h6>
+                                    <p class="text-sm text-gray-500 mb-1">Interested in PULSAR 150</p>
+                                    <p class="text-sm text-gray-500 mb-0">• 2 days ago</p>
+                                    <p class="text-sm text-gray-500 mb-0">Purchased: Aug 30, 2025</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="lead-card bg-white p-4 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h6 class="text-base font-semibold mb-1">Neha Gupta</h6>
+                                    <p class="text-sm text-gray-500 mb-1">Interested in DOMINAR NS-400</p>
+                                    <p class="text-sm text-gray-500 mb-0">• 4 days ago</p>
+                                    <p class="text-sm text-gray-500 mb-0">Purchased: Aug 28, 2025</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="lead-card bg-white p-4 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h6 class="text-base font-semibold mb-1">Ravi Mehta</h6>
+                                    <p class="text-sm text-gray-500 mb-1">Interested in ROUSER NS 200</p>
+                                    <p class="text-sm text-gray-500 mb-0">• 6 days ago</p>
+                                    <p class="text-sm text-gray-500 mb-0">Purchased: Aug 26, 2025</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Drawer menu toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.toggle('-left-64');
+            drawer.classList.toggle('left-0');
+        });
+
+        document.getElementById('drawerClose').addEventListener('click', () => {
+            const drawer = document.getElementById('drawerMenu');
+            drawer.classList.add('-left-64');
+            drawer.classList.remove('left-0');
+        });
+
+        // Filter apply button
+        document.getElementById('applySortBtn').addEventListener('click', () => {
+            const sortOption = document.getElementById('sortLeads').value;
+            console.log('Sort applied:', sortOption);
+            // Placeholder for sorting logic; implement actual sorting here if needed
+        });
+
+        // Service Worker Registration
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+                .then(reg => console.log("Service Worker registered:", reg))
+                .catch(err => console.log("Service Worker failed:", err));
+        }
+    </script>
+</body>
+
+</html>

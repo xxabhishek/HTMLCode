@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/demo/ecosys/manifest.json">
+
+    <meta name="theme-color" content="#0078d7">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Leads Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <style>
+        :root {
+            --primary-blue: #0f66af;
+            --light-grey: #ced4da;
+        }
+
+        .bg-primary-blue {
+            background-color: var(--primary-blue);
+        }
+
+        .text-primary-blue {
+            color: var(--primary-blue);
+        }
+
+        .border-grey {
+            border-color: var(--light-grey) !important;
+        }
+
+        .assigned-details-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .assigned-details-header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px 12px 0 0;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary-blue {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: white;
+            border-radius: 8px;
+            padding: 8px 16px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-primary-blue:hover {
+            background-color: #084a8a;
+            border-color: #084a8a;
+            transform: scale(1.05);
+        }
+
+        .assigned-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .assigned-table th {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .assigned-table th:hover {
+            background-color: #084a8a;
+        }
+
+        .assigned-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--light-grey);
+            vertical-align: middle;
+        }
+
+        .assigned-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .assigned-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .assigned-table tr:hover {
+            background-color: #e9ecef;
+        }
+
+        .sort-icon {
+            margin-left: 5px;
+            font-size: 0.8em;
+        }
+
+        .badge {
+            font-size: 0.85em;
+            padding: 0.35em 0.65em;
+        }
+
+        .filter-card {
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: white;
+        }
+
+        .stat-card {
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-blue);
+        }
+
+        .chart-container {
+            max-width: 100%;
+            margin: 0 auto 2rem;
+        }
+
+        .chart-container canvas {
+            height: 200px !important;
+        }
+
+        @media (max-width: 768px) {
+            .assigned-details-container {
+                padding: 0.5rem;
+                margin: 1rem;
+            }
+            
+            .assigned-table th, 
+            .assigned-table td {
+                padding: 8px 10px;
+                font-size: 0.85rem;
+            }
+            
+            .btn-primary-blue {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Main Container -->
+    <div class="container-fluid p-0">
+        <!-- Header -->
+        <header class="bg-primary-blue text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h5 mb-0">Assigned Leads Details</h1>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" id="dropdownMenuButton"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i> Distributor User
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <li><a class="dropdown-item" href="#">Profile</a></li>
+                        <li><a class="dropdown-item" href="#">Settings</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="#">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Assigned Leads Details Container -->
+        <div class="assigned-details-container">
+            <div class="assigned-details-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Assigned Leads Management</h5>
+                    <button type="button" class="btn btn-outline-light">
+                        <i class="bi bi-download"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-clipboard-data"></i>
+                        </div>
+                        <h6 class="text-muted mb-2">Total Assigned Leads</h6>
+                        <h3 class="mb-0 text-primary-blue" id="leadsAssigned">10</h3>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <h6 class="text-muted mb-2">In-Progress Leads</h6>
+                        <h3 class="mb-0 text-primary-blue" id="inProgressLeads">0</h3>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-emoji-smile"></i>
+                        </div>
+                        <h6 class="text-muted mb-2">Successful Leads</h6>
+                        <h3 class="mb-0 text-primary-blue" id="successfulLeads">4</h3>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-emoji-frown"></i>
+                        </div>
+                        <h6 class="text-muted mb-2">Unlucky Leads</h6>
+                        <h3 class="mb-0 text-primary-blue" id="unluckyLeads">6</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dealer Name Section -->
+            <div class="mb-3">
+                <h5 class="text-primary-blue mb-2"><i class="bi bi-person-circle me-2" style="font-size: 1.5rem; color: var(--primary-blue);"></i>Dealer: <span id="dealerName">Dealer Name</span></h5>
+            </div>
+
+            <!-- Analysis Charts -->
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <div class="stat-card">
+                        <h6 class="text-muted mb-2">Lead Status Distribution</h6>
+                        <div class="chart-container">
+                            <canvas id="leadsPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <h6 class="text-muted mb-2">Monthly Sales</h6>
+                        <div class="chart-container">
+                            <canvas id="monthlySalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <h6 class="text-muted mb-2">Lead Trends</h6>
+                        <div class="chart-container">
+                            <canvas id="leadTrendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <h6 class="text-muted mb-2">Month-wise Leads</h6>
+                        <div class="chart-container">
+                            <canvas id="monthWiseLeadsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assigned Leads Table -->
+            <div class="table-responsive">
+                <table class="assigned-table bg-white rounded shadow-sm">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)"><i class="bi bi-card-list"></i> Lead ID</th>
+                            <th onclick="sortTable(1)"><i class="bi bi-calendar-date"></i> Date of Assigning</th>
+                            <th onclick="sortTable(2, true)"><i class="bi bi-clock"></i> Lead Age</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTableBody">
+                        <!-- Dynamic rows from DataTable -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <nav class="mt-3">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">Previous</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="class="page-link" href="#">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js">  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <script src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.min.js">  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const dealer = urlParams.get('dealer') || 'Unknown Dealer';
+
+        // Update dealer name
+        document.getElementById('dealerName').textContent = dealer;
+
+        // Sample data based on dealer
+        const leadData = {
+            'Dealer Mumbai': [
+                { leadId: 'LD001', dateAssigned: '2025-08-15' },
+                { leadId: 'LD002', dateAssigned: '2025-08-10' },
+                { leadId: 'LD003', dateAssigned: '2025-08-17' }
+            ],
+            'Dealer Delhi': [
+                { leadId: 'LD004', dateAssigned: '2025-08-12' },
+                { leadId: 'LD005', dateAssigned: '2025-08-14' }
+            ],
+            'Dealer Bangalore': [
+                { leadId: 'LD006', dateAssigned: '2025-08-11' },
+                { leadId: 'LD007', dateAssigned: '2025-08-16' },
+                { leadId: 'LD008', dateAssigned: '2025-08-09' }
+            ]
+        };
+
+        const leads = leadData[dealer] || [];
+
+        // Update stats
+        const assigned = 10;
+        const inProgress = 0;
+        const successful = 4;
+        const unlucky = 6;
+        document.getElementById('leadsAssigned').textContent = assigned;
+        document.getElementById('inProgressLeads').textContent = inProgress;
+        document.getElementById('successfulLeads').textContent = successful;
+        document.getElementById('unluckyLeads').textContent = unlucky;
+
+        // Initialize DataTable
+        $('#leadsTableBody').DataTable({
+            data: leads.map(lead => {
+                const currentDate = new Date('2025-08-18T15:51:00+05:30'); // 03:51 PM IST
+                const assignedDate = new Date(lead.dateAssigned);
+                const age = Math.floor((currentDate - assignedDate) / (1000 * 60 * 60 * 24));
+                return [lead.leadId, lead.dateAssigned, age + ' days'];
+            }),
+            order: [[1, 'desc']], // Sort by date descending
+            columns: [
+                { title: 'Lead ID' },
+                { title: 'Date of Assigning' },
+                { title: 'Lead Age' }
+            ],
+            pageLength: 5,
+            responsive: true
+        });
+
+        // Render pie chart for lead status distribution
+        const ctxPie = document.getElementById('leadsPieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'pie',
+            data: {
+                labels: ['Successful', 'Unlucky'],
+                datasets: [{
+                    data: [successful, unlucky],
+                    backgroundColor: ['#4caf50', '#f44336']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                layout: {
+                    padding: 10
+                }
+            }
+        });
+
+        // Sample data for monthly sales
+        const monthlySalesData = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+            datasets: [{
+                label: 'Monthly Sales',
+                data: [12000, 15000, 18000, 22000, 25000, 28000, 30000, 32000],
+                backgroundColor: 'rgba(15, 102, 175, 0.5)',
+                borderColor: 'var(--primary-blue)',
+                borderWidth: 1
+            }]
+        };
+
+        // Render bar chart for monthly sales
+        const ctxMonthlySales = document.getElementById('monthlySalesChart').getContext('2d');
+        new Chart(ctxMonthlySales, {
+            type: 'bar',
+            data: monthlySalesData,
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Sample data for lead trends
+        const leadTrendsData = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+            datasets: [{
+                label: 'Leads',
+                data: [20, 25, 30, 35, 40, 45, 50, 55],
+                borderColor: 'var(--primary-blue)',
+                tension: 0.1
+            }]
+        };
+
+        // Render line chart for lead trends
+        const ctxLeadTrends = document.getElementById('leadTrendsChart').getContext('2d');
+        new Chart(ctxLeadTrends, {
+            type: 'line',
+            data: leadTrendsData,
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Sample data for month-wise leads
+        const monthWiseLeadsData = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+            datasets: [
+                {
+                    label: 'Number of Leads',
+                    data: [50, 60, 70, 80, 90, 100, 110, 120],
+                    backgroundColor: '#2196f3'
+                },
+                {
+                    label: 'Successful Leads',
+                    data: [10, 15, 20, 25, 30, 35, 40, 45],
+                    backgroundColor: '#4caf50'
+                },
+                {
+                    label: 'Unlucky Leads',
+                    data: [5, 8, 12, 15, 18, 20, 22, 25],
+                    backgroundColor: '#f44336'
+                }
+            ]
+        };
+
+        // Render bar chart for month-wise leads
+        const ctxMonthWiseLeads = document.getElementById('monthWiseLeadsChart').getContext('2d');
+        new Chart(ctxMonthWiseLeads, {
+            type: 'bar',
+            data: monthWiseLeadsData,
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Table sorting functionality
+        function sortTable(columnIndex, isNumeric = false) {
+            const table = document.querySelector('.assigned-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const headers = table.querySelectorAll('th');
+            const currentHeader = headers[columnIndex];
+            
+            // Remove sort indicators from all headers
+            headers.forEach(header => {
+                const icon = header.querySelector('i:last-child');
+                if (icon) {
+                    icon.className = 'bi bi-arrow-down-up';
+                }
+            });
+            
+            // Determine sort direction
+            const isAscending = !currentHeader.classList.contains('asc');
+            currentHeader.classList.toggle('asc', isAscending);
+            currentHeader.classList.toggle('desc', !isAscending);
+            
+            // Update sort icon
+            const icon = currentHeader.querySelector('i:last-child');
+            if (icon) {
+                icon.className = isAscending ? 'bi bi-arrow-up' : 'bi bi-arrow-down';
+            }
+            
+            // Sort rows
+            rows.sort((a, b) => {
+                const aValue = a.cells[columnIndex].textContent.trim();
+                const bValue = b.cells[columnIndex].textContent.trim();
+                
+                if (isNumeric) {
+                    const numA = parseFloat(aValue.replace(/[^0-9.-]+/g, ''));
+                    const numB = parseFloat(bValue.replace(/[^0-9.-]+/g, ''));
+                    return isAscending ? numA - numB : numB - numA;
+                } else if (columnIndex === 1) { // Date column
+                    return isAscending 
+                        ? new Date(aValue) - new Date(bValue)
+                        : new Date(bValue) - new Date(aValue);
+                } else {
+                    return isAscending 
+                        ? aValue.localeCompare(bValue) 
+                        : bValue.localeCompare(aValue);
+                }
+            });
+            
+            // Re-add rows in sorted order
+            rows.forEach(row => tbody.appendChild(row));
+        }
+      if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/demo/ecosys/service-worker.js")
+      .then(reg => console.log("Service Worker registered:", reg))
+      .catch(err => console.log("Service Worker failed:", err));
+  }
+</script>
+</body>
+</html>
